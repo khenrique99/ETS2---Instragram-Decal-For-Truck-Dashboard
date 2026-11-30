@@ -1,0 +1,22 @@
+# dependências / sistema
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Claude Code: configuração local (pode ter caminhos/segredos)
+.claude/settings.local.json
+
+# conteúdo pessoal / de terceiros que não deve subir
+foto_painel.png
+simulacao.html
+tools/render_*.png
+tools/vista_regiao.html
+
+# obsoletos (substituídos por patch2.json / make_patch2.js)
+tools/patch.json
+tools/make_patch.js
+tools/heightfield.js
+
+# extrações e arquivos temporários
+*.pmg.tmp
+tmp/

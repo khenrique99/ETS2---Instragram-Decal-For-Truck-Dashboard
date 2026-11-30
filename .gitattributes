@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.scs binary
+*.png binary
+*.dds binary
+*.pmg binary
+*.pmd binary
