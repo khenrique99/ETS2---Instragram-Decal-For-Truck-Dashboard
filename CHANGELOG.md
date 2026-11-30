@@ -25,6 +25,8 @@ Ainda **não há versão publicada**: nada foi testado dentro do jogo. / There i
 - **Acessório na loja de tuning** no encaixe `set_dashbrd`, com ícone. / **Tuning-shop accessory** on the `set_dashbrd` hookup, with an icon.
 - Ferramentas de desenvolvimento: leitor/escritor de modelos, localizador de arquivos no HashFS (CityHash64), renderizador de conferência e testes de ponta a ponta.
   / Developer tools: model reader/writer, HashFS file locator (CityHash64), verification renderer and end-to-end tests.
+- `scripts/promote-to-main.ps1`: promoção `dev → main` com a tag `vX.Y.Z+ets2.A.B`, sem os arquivos locais da `dev`; resolve sozinho o conflito comum nesses arquivos e aborta em qualquer outro. / `scripts/promote-to-main.ps1`: `dev → main` promotion with the `vX.Y.Z+ets2.A.B` tag, without the `dev`-only local files; it auto-resolves the common conflict on those files and aborts on any other.
+- Roteiro de teste no jogo (`docs/TESTE-NO-JOGO.md` e `docs/TESTING-IN-GAME.md`). / In-game test script (`docs/TESTE-NO-JOGO.md` and `docs/TESTING-IN-GAME.md`).
 - Documentação: `README.md`, `SECURITY.md`, `CREDITS.md` e `docs/` (engenharia, código limpo, performance). / Documentation: `README.md`, `SECURITY.md`, `CREDITS.md` and `docs/` (engineering, clean code, performance).
 
 ### Limitações conhecidas / Known limitations

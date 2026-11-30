@@ -29,8 +29,8 @@ Projetos irmãos (mesmo padrão de branches, releases e documentação): `ETS2--
 
 - **Não existe branch `release`.** "Release" é a **tag** + a *release* do GitHub (ver 1.4).
 - Nunca commitar direto na `main`. Nunca `push --force` na `main` ou na `dev`.
-- Promover `dev → main` **somente** com um script que tire os arquivos do Claude (no `ETS2---Airbrake-Audio` é `scripts/promote-to-main.ps1`;
-  **ainda não existe neste repositório** — copiar e adaptar antes da primeira promoção).
+- Promover `dev → main` **somente** com `scripts/promote-to-main.ps1 [-Version X.Y.Z -Game A.B] [-Push]` (tira os arquivos do Claude, cria o commit `chore(release): …`
+  e a tag; resolve sozinho conflito só nesses arquivos e aborta em qualquer outro). Baseado no script do `ETS2---Airbrake-Audio`; testado em clone descartável.
 
 ### 1.3 Mensagens de commit — Conventional Commits
 `<tipo>(<escopo>): <resumo no imperativo, minúsculo, sem ponto>`
@@ -44,7 +44,7 @@ Escopos: `core` (DDS/ZIP), `model` (PMG/PMD/malha), `ui` (gerador.html), `tools`
 - **Tag da release = `v<versão do gerador>+ets2.<versão do jogo>`**, ex.: `v0.3.0+ets2.1.62` (usar a versão do ETS2 **em que foi testado**).
   Release nova para outra versão do jogo = nova tag com o mesmo gerador ou gerador novo.
 - Pré-lançamento (beta/experimental): sufixo na versão (`v0.3.0-beta+ets2.1.62`) **na `dev`**, marcado como *pre-release* no GitHub; a `main` fica na estável.
-- Fluxo: PR na `dev` → promover para `main` (sem arquivos do Claude) → tag na `main` → *release* do GitHub com notas em pt-BR e inglês
+- Fluxo: PR na `dev` → teste no jogo ([`docs/TESTE-NO-JOGO.md`](docs/TESTE-NO-JOGO.md)) → `scripts/promote-to-main.ps1 -Version X.Y.Z -Game A.B -Push` (merge + tag na `main`) → *release* do GitHub com notas em pt-BR e inglês
   (compatibilidade, instalação, arquivos, novidades).
 - **Só se cria tag/release de algo testado dentro do jogo.** Enquanto nada foi testado, não há tag.
 
