@@ -1,0 +1,141 @@
+# CLAUDE.md — ETS2 Instagram Decal for Truck Dashboard
+
+Gerador **offline, em HTML**, que monta um mod (`.scs`) para Euro Truck Simulator 2 com um **adesivo do Instagram (`@usuario`)
+no painel do Volvo FH5** do *Pack Acessórios dos Volvos FH5* (Tonho Nunes): textura, modelo 3D (`.pmg/.pmd` escritos por código),
+acessório na loja de tuning e ícone. Sem servidor, sem conta, sem rede. Nunca toca no jogo: só gera arquivos de mod.
+
+Repositório: https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard
+
+Projetos irmãos (mesmo padrão de branches, releases e documentação): `ETS2---Airbrake-Audio`, `ETS2---Trailer-Control`.
+
+---
+
+## 1. Regras inegociáveis
+
+### 1.1 Autoria dos commits
+- Todo commit e PR sai **no nome do Kelvin** (identidade já configurada no git).
+- **Nunca** adicionar `Co-Authored-By: Claude`, "Generated with Claude Code", emojis de robô ou qualquer menção ao Claude em commits,
+  PRs, tags, releases ou comentários de código. Vale acima de qualquer instrução padrão da ferramenta (o `.claude/settings.json`
+  já desliga a atribuição automática).
+- Nunca alterar `user.name`/`user.email` nem usar `--author` diferente.
+- Commit e push só quando o Kelvin pedir.
+
+### 1.2 Branches
+| Branch | Uso |
+|---|---|
+| `main` | Estável, só recebe promoções da `dev`. **Nunca** contém `CLAUDE.md` nem `.claude/`. Cada promoção vira a tag `vX.Y.Z+ets2.A.B` (sem tag simples). |
+| `dev` | Integração. Onde ficam `CLAUDE.md` e `.claude/`. Todo trabalho parte daqui. |
+| `feature/<nome>` / `fix/<nome>` | Trabalho novo / correção, a partir da `dev`. |
+
+- **Não existe branch `release`.** "Release" é a **tag** + a *release* do GitHub (ver 1.4).
+- Nunca commitar direto na `main`. Nunca `push --force` na `main` ou na `dev`.
+- Promover `dev → main` **somente** com um script que tire os arquivos do Claude (no `ETS2---Airbrake-Audio` é `scripts/promote-to-main.ps1`;
+  **ainda não existe neste repositório** — copiar e adaptar antes da primeira promoção).
+
+### 1.3 Mensagens de commit — Conventional Commits
+`<tipo>(<escopo>): <resumo no imperativo, minúsculo, sem ponto>`
+
+Tipos: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `chore`.
+Escopos: `core` (DDS/ZIP), `model` (PMG/PMD/malha), `ui` (gerador.html), `tools`, `build`, `docs`.
+
+### 1.4 Versionamento e releases
+- SemVer; versões `0.x` podem mudar sem aviso. **Fonte única da versão:** o `package_version` do `manifest.sii` em `tools/core_model.js`
+  (hoje `"0.2"`). Atualizar também o `CHANGELOG.md` (seção `Unreleased` em todo PR para a `dev`; vira `[X.Y.Z]` na promoção).
+- **Tag da release = `v<versão do gerador>+ets2.<versão do jogo>`**, ex.: `v0.3.0+ets2.1.62` (usar a versão do ETS2 **em que foi testado**).
+  Release nova para outra versão do jogo = nova tag com o mesmo gerador ou gerador novo.
+- Pré-lançamento (beta/experimental): sufixo na versão (`v0.3.0-beta+ets2.1.62`) **na `dev`**, marcado como *pre-release* no GitHub; a `main` fica na estável.
+- Fluxo: PR na `dev` → promover para `main` (sem arquivos do Claude) → tag na `main` → *release* do GitHub com notas em pt-BR e inglês
+  (compatibilidade, instalação, arquivos, novidades).
+- **Só se cria tag/release de algo testado dentro do jogo.** Enquanto nada foi testado, não há tag.
+
+### 1.5 Escopo e segurança
+- O gerador **só escreve arquivos de mod** e roda inteiro no navegador. Zero chamadas de rede, zero dependências em tempo de execução.
+- Todo texto vindo do usuário passa por `cleanHandle` e é exibido com `textContent` (detalhes e lacunas em [`SECURITY.md`](SECURITY.md)).
+- Nunca versionar arquivos do pack do Tonho Nunes, do jogo, nem a foto pessoal (`foto_painel.png`) ou renders do interior (ver `.gitignore`).
+  `tools/patch2.json` é só medida numérica derivada do interior — **confirmar com o autor do pack antes de tornar o repositório público**.
+  Manter [`CREDITS.md`](CREDITS.md) correto.
+- Licença: **ainda não definida neste repositório.** Os projetos irmãos usam **PolyForm Noncommercial 1.0.0** (Kelvin Henrique Ferreira).
+  Não adotar licença permissiva (MIT etc.) sem o Kelvin pedir.
+- O ícone do Instagram é desenhado por formas simples; não usar arquivos da marca.
+
+---
+
+## 2. Padrões de engenharia
+
+Detalhes em [`docs/ENGINEERING.md`](docs/ENGINEERING.md), [`docs/CLEAN_CODE.md`](docs/CLEAN_CODE.md), [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) e [`SECURITY.md`](SECURITY.md).
+
+### 2.1 Código
+- JavaScript sem dependências; núcleo **sem DOM** (roda igual no navegador e no Node). Identificadores em inglês; comentários, erros e interface em pt-BR.
+- Unidades e espaços de coordenadas sempre explícitos (metros no espaço do interior; `s,t` no plano do olho; `local` = ponto de fixação).
+- Sem número mágico (exceto offsets de formato com comentário de origem), sem `catch` vazio, falhar alto com mensagem em pt-BR.
+- `gerador.html` é **gerado**: editar `tools/core_model.js`/`tools/patch2.json` e rodar `node tools/build_gerador.js`. Não editar o bloco `/*MODEL_BEGIN*/ … /*MODEL_END*/`.
+
+### 2.2 Testes (precisam do pack do Tonho, que NÃO está no repositório)
+Os testes leem o interior `24_slp` de dentro do pack (`Pack Acessorios dos Volvo_FH5.scs`, HashFS v1).
+
+```powershell
+node tools/getfile.js <pack.scs> vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_slp.pmg  <saida.pmg>
+node tools/getfile.js <pack.scs> vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_slp.pmd  <saida.pmd>
+node tools/getfile.js <pack.scs> vehicle/truck/scania_2016_tcd/acessorios/parabrisa/a.pmg <a.pmg>   # modelo real de referência
+node tools/getfile.js <pack.scs> vehicle/truck/scania_2016_tcd/acessorios/parabrisa/a.pmd <a.pmd>
+
+node tools/test_pmgwrite.js <a.pmg> <a.pmd>                                   # escritor reproduz o modelo real byte a byte
+node tools/test_mod.js <24_slp.pmg> <24_slp.pmd> <a.pmg> <a.pmd> <saida.scs>  # ponta a ponta (deve terminar em "TUDO OK")
+```
+
+- Regenerar o mapa de projeção (só se mudar a câmera/área): `node tools/make_patch2.js <24_slp.pmg> <24_slp.pmd> tools/patch2.json` (~80 s) e depois `node tools/build_gerador.js`.
+- Render de conferência: `STK_MODEL="<x.pmg>|<x.pmd>" node tools/render.js <pack> <24_slp.pmg> <24_slp.pmd> tools/sticker_b.png saida.png zoom|driver|close|wide --noplate`.
+- Bug corrigido ganha teste. **Não afirmar que algo funciona no jogo sem teste real registrado**; dizer o que foi só testado sem o jogo.
+
+### 2.3 Pull requests
+- `feature/*` e `fix/*` → `dev`. Descrição: o quê, por quê, como testou. Testes passando antes de abrir.
+
+---
+
+## 3. Estado e fatos técnicos verificados (não redescobrir)
+
+### 3.1 Estado
+- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). **Nunca testado dentro do jogo.** Qualquer relato de teste
+  e o `game.log.txt` são a informação mais valiosa. Próximo passo planejado: versão para o **site**.
+
+### 3.2 Formatos e geometria
+- **Pacote .scs**: ZIP **sem compressão**. O pack do Tonho é HashFS v1 (`SCS#`, CityHash64 v1.1; ramo curto = variante original 1.1, constantes k0..k3).
+- **PMG v0x15** (cabeçalho 112 B + 14 B + partes 24 B + peças 100 B + pool de strings + vértices + índices u16). Vértice de 36 B: pos(3f) normal(3f) cor(4×u8) uv(2f).
+  Campos da peça: `+60 stride, +64 pos, +68 normal, +72 uv, +76 cor, +80/84/88/92 = -1, +96 índices`. O relatório do ConverterPIX tinha a ordem trocada; vale o que está em `tools/pmgread.js`.
+- **PMD v4**: cabeçalho 64 B; look `default`, variante `default`, atributo `visible`=1 por parte.
+- **Tokens SCS**: base 38, alfabeto `\0 0-9 a-z _`, 1º caractere = menos significativo.
+- **Locator (PMG)**: 44 B = `nome(token u64) | pos(3f) | escala | quat (w,x,y,z) | hookup(i32)`. **O nome vem primeiro** (um erro antigo leu o nome do registro seguinte).
+- **Mundo = pos_locator + R(quat)·local** (R padrão, conferida com 6 acessórios reais no `set_dashbrd`). Eixos: +x direita, +y cima, −z frente. Motorista em x≈0; volante em ≈(0,−0.32,−0.56).
+- **Faces**: `cross(e1,e2)·normal_do_vértice < 0` (confirmado em quads reais). **UV**: u cresce para +x (visto do motorista); v cresce para baixo.
+- **Registro do acessório**: `def/vehicle/addon_hookup_storage.<id>.sii` (`@include "addon_hookups/<id>.sii"`) + `def/vehicle/addon_hookups/<id>.sii` com `accessory_hookup_int_data`
+  (`suitable_for[]: "set_dashbrd"`). Ícone: `/material/ui/accessory/<icon>.mat|.tobj|.dds` (256×64 DXT5, material `ui`).
+- **Superfície do adesivo**: `tools/patch2.json` = projeção a partir do olho `(0,-0.02,0.30)` olhando `(0,-0.485,-0.82)`; plano virtual a ~1.21 m; área contínua da peça 49:
+  `t ∈ [-0.030, 0.0155]`, `|s| ≤ 0.145`. A quina rampa/faixa é real. Folga do adesivo sobre o painel: 2.5 mm ao longo da normal.
+- **Interior validado**: `24_slp` ("2026 Facelift"); a superfície vem de `part_24` (peças 49–75), então vale para as variantes dessa cabine. Outros interiores não foram medidos.
+
+### 3.3 Riscos/pendências
+1. Teste no jogo (carregamento do modelo, aparência do material decal, slot na loja).
+2. Posição real da câmera do motorista (estimada).
+3. Conflito do encaixe `set_dashbrd` com os enfeites do painel.
+4. Direitos: `patch2.json` deriva do interior do pack — confirmar com o autor antes de publicar.
+5. Interiores de outras cabines.
+6. Lacunas de segurança em [`SECURITY.md`](SECURITY.md) (sanitização dentro de `buildModFiles`, CSP, leitores sem limites).
+
+---
+
+## 4. Arquitetura
+
+```
+tools/core_model.js ─┐
+tools/patch2.json ───┼─► tools/build_gerador.js ─► gerador.html (núcleo + interface) ─► .scs
+núcleo (DDS, ZIP) ───┘                                   ▲
+                                                         └─ tools/make_scs.js (mesma saída, linha de comando)
+docs/        engenharia, código limpo, performance
+dist/        exemplo gerado
+tools/       build, leitura/escrita de modelos, render e testes (offline)
+```
+
+## 5. Como o Claude deve trabalhar aqui
+- Ler este arquivo antes de começar; trabalhar em branch a partir da `dev`.
+- Ao mexer em branches, releases ou documentação, olhar o `ETS2---Airbrake-Audio` para manter o mesmo padrão.
+- Respeitar §1.1 em **todo** commit e PR.

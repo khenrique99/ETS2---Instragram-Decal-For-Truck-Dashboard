@@ -1,0 +1,21 @@
+{
+  "includeCoAuthoredBy": false,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node tools/build_gerador.js)",
+      "Bash(node tools/test_mod.js:*)",
+      "Bash(node tools/test_pmgwrite.js:*)",
+      "Bash(node tools/make_scs.js:*)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./foto_painel.png)"
+    ]
+  }
+}
