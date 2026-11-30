@@ -54,6 +54,7 @@ repositório. Os passos estão em [`docs/ENGINEERING.md`](docs/ENGINEERING.md#co
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Arquitetura, fluxo de branches, definição de pronto, versionamento, decisões e dívidas. |
 | [`docs/CLEAN_CODE.md`](docs/CLEAN_CODE.md) | Regras de código, nomes, erros, testes, commits e checklist de revisão. |
 | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Tempos e tamanhos medidos, orçamentos, regras e como medir. |
+| [`docs/TESTE-NO-JOGO.md`](docs/TESTE-NO-JOGO.md) · [`docs/TESTING-IN-GAME.md`](docs/TESTING-IN-GAME.md) | Roteiro de teste no jogo (pt-BR / en): itens, o que enviar se falhar e pistas rápidas. |
 | [`SECURITY.md`](SECURITY.md) | Modelo de ameaça, controles em vigor, lacunas conhecidas e como reportar. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Histórico de mudanças (Keep a Changelog, pt-BR/en). |
 | [`CREDITS.md`](CREDITS.md) | Créditos e avisos sobre conteúdo de terceiros. |
@@ -68,7 +69,7 @@ repositório. Os passos estão em [`docs/ENGINEERING.md`](docs/ENGINEERING.md#co
 
 Não há branch `release`: as versões saem como **tags** no formato `vX.Y.Z+ets2.A.B` (versão do gerador + versão do ETS2 em que foi testado),
 com a *release* correspondente no GitHub. Ainda **não há nenhuma tag**, porque nada foi testado dentro do jogo.
-Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md).
+Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev → main` (e a tag) é feita por [`scripts/promote-to-main.ps1`](scripts/promote-to-main.ps1).
 
 ## Limitações conhecidas
 

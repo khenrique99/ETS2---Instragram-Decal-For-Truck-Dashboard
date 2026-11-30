@@ -45,7 +45,9 @@ Betas levam sufixo (`v0.3.0-beta+ets2.1.62`), ficam na `dev` e saem como *pre-re
 feature/x ─► dev ──(promoção sem arquivos locais)──► main ──► tag vX.Y.Z+ets2.A.B ──► release do GitHub
 ```
 
-Só se promove e se cria tag de algo **testado dentro do jogo**. Enquanto nada foi testado, `main` fica parada e não há tag.
+Só se promove e se cria tag de algo **testado dentro do jogo** (roteiro: [`TESTE-NO-JOGO.md`](TESTE-NO-JOGO.md)). Enquanto nada foi testado, `main` fica parada e não há tag.
+
+**Promoção:** `./scripts/promote-to-main.ps1 -Version X.Y.Z -Game A.B` (com `-Push` para enviar `main` e a tag). O script faz o merge `dev → main`, descarta os arquivos locais que só existem na `dev`, cria o commit `chore(release): vX.Y.Z+ets2.A.B` e a tag anotada; se houver conflito em qualquer outro arquivo, aborta e deixa tudo como estava. Sem `-Version`, só promove (sem tag).
 
 ## Definição de pronto
 
