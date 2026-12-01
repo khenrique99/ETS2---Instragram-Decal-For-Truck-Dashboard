@@ -24,6 +24,10 @@ Ainda **não há versão publicada**. O patch fixo foi confirmado pelo usuário 
   / **Mesh projected from the driver's eye**: the decal follows the real surface of the steering-column cover (2.5 mm clearance).
 - **Mod fixo no interior `24_gt`**: integra a malha do adesivo à parte comum do painel; não é comprado na loja nem ocupa `set_dashbrd`.
   / **Fixed `24_gt` interior mod**: merges the decal mesh into the shared dashboard part; it is not purchased in the shop and does not use `set_dashbrd`.
+- **Scania NTG (cabines normal e super)**: `trucks/scania_ntg/truck.json` com medição própria por interior; o adesivo entra na parte `basic` (peça inserida no meio da tabela de peças). **Ainda não testado no jogo.**
+  / **Scania NTG (normal and super cabs)**: `trucks/scania_ntg/truck.json` with per-interior measurement; the decal goes into the `basic` part (piece inserted mid-table). **Not yet tested in-game.**
+- Interiores-base lidos da pasta `trucks/` (`tools/extract_truck.js`, `tools/make_fixed.js`), sem o pack do usuário. / Base interiors read from `trucks/` folder, no user pack needed.
+- `patch2.json` com 5 casas decimais (227 KB → 109 KB). / `patch2.json` at 5 decimals (227 KB → 109 KB).
 - Ferramentas de desenvolvimento: leitor/escritor de modelos, localizador de arquivos no HashFS (CityHash64), renderizador de conferência e testes de ponta a ponta.
   / Developer tools: model reader/writer, HashFS file locator (CityHash64), verification renderer and end-to-end tests.
 - `scripts/promote-to-main.ps1`: promoção `dev → main` com a tag `vX.Y.Z+ets2.A.B`, sem os arquivos locais da `dev`; resolve sozinho o conflito comum nesses arquivos e aborta em qualquer outro. / `scripts/promote-to-main.ps1`: `dev → main` promotion with the `vX.Y.Z+ets2.A.B` tag, without the `dev`-only local files; it auto-resolves the common conflict on those files and aborts on any other.

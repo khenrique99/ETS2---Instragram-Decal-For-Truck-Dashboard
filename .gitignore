@@ -27,3 +27,4 @@ dist/
 # interior do caminhão extraído do pack de terceiros (Tonho Nunes): só entra no repositório com autorização do autor
 trucks/*/*.pmg
 trucks/*/*.pmd
+trucks/**/*.scs

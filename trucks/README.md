@@ -32,7 +32,30 @@ node tools/make_fixed.js trucks/volvo_fh5 tools/sticker_b.png dist/teste.scs usu
 
 Ative o `.scs` gerado depois do pack no Gerenciador de Mods (roteiro: [`docs/TESTE-NO-JOGO.md`](../docs/TESTE-NO-JOGO.md)).
 
+## Caminhões suportados
+
+| Pasta | Pack (Tonho Nunes) | Interiores usados | Parte que recebe o adesivo |
+|---|---|---|---|
+| `volvo_fh5/` | Pack Acessórios dos Volvos FH5 | `24_gt` (→ `interior.pmg/pmd`) | `part_24` (medição embutida no núcleo) |
+| `scania_ntg/` | Scania NTG | `model` (cabine normal) e `model_super` (cabine super) | `basic` (cada cabine tem a sua medição) |
+| `volvo_fh3-fh4/` | Pack Acessórios dos Volvos FH3/FH4 | — | **Não suportado:** o pack só tem acessórios; a cabine está nos arquivos do jogo. |
+
+Os packs `.scs` inteiros podem ficar nessas pastas (ficam fora do Git por `trucks/**/*.scs`).
+
+## Pasta com `truck.json` (ex.: `scania_ntg`)
+
+```powershell
+node tools/extract_truck.js trucks/scania_ntg/Scania_NTG_Tonho_Nunes.scs trucks/scania_ntg   # gera model.pmg/pmd e model_super.pmg/pmd
+node tools/make_fixed.js trucks/scania_ntg tools/sticker_b.png dist/ntg.scs usuario 140 0 100
+```
+
+`truck.json` (versionado; só medidas numéricas e caminhos): `part`, `hookup`, `band` (região do adesivo no plano do olho), `readme` e `interiors[]` com
+`file` (nome local), `pmg`/`pmd` (caminho dentro do pack) e `patch` (mapa de projeção **por interior**: cabines diferentes têm painéis diferentes).
+A medição sai de `node tools/make_patch2.js <interior.pmg> <interior.pmd> <saida.json> <measure.json>` (`measure.json`: olho/alvo relativos ao volante, peças que recebem o raio, grade).
+O núcleo recusa a geração se o adesivo ficar longe do volante do interior (medição trocada).
+
 ## Novo caminhão
 
-Cada caminhão precisa de: `interior.pmg/pmd`, o mapa de projeção (`patch2.json`, medido com `tools/make_patch2.js`), o nome da peça do painel e os locators
-(hoje fixos no código: `part_24`, `set_dashbrd`, `steering_w`). Ao entrar o segundo caminhão, isso vira um `truck.json` dentro da pasta dele.
+1. Achar o caminho do interior no pack (o HashFS só guarda hashes; os `.sii` do pack citam o `model:` do interior) e as peças/parte visíveis em todas as variantes.
+2. Escrever `measure.json`, rodar `make_patch2.js` por interior e montar o `truck.json`.
+3. Conferir a estrutura (peças originais idênticas, parte alvo +1) e testar no jogo.

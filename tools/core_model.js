@@ -68,8 +68,8 @@ function writePMD({ materials, pieceCount, partCount }) {
    para fornecer as coordenadas que o construtor final integra ao interior. */
 const RATIO = 4;                                              // textura 1024x256
 const BAND = { tTop: 0.0155, tBottom: -0.0300, sMax: 0.145 };  // região contínua da peça de plástico (ver make_patch2.js)
-function patchPoint(s, t) {
-  const P = PATCH, fs = Math.min(P.ns - 1.0001, Math.max(0, (s - P.s0) / P.ds)), ft = Math.min(P.nt - 1.0001, Math.max(0, (t - P.t0) / P.dt));
+function patchPoint(s, t, P = PATCH) {
+  const fs = Math.min(P.ns - 1.0001, Math.max(0, (s - P.s0) / P.ds)), ft = Math.min(P.nt - 1.0001, Math.max(0, (t - P.t0) / P.dt));
   const i = Math.floor(fs), j = Math.floor(ft), tx = fs - i, ty = ft - j, g = (a, b) => P.pos[b * P.ns + a];
   const local = [0, 1, 2].map(k => (g(i, j)[k] * (1 - tx) + g(i + 1, j)[k] * tx) * (1 - ty) + (g(i, j + 1)[k] * (1 - tx) + g(i + 1, j + 1)[k] * tx) * ty);
   const R = quatMat(P.steering.quat), origin = P.steering.pos;
@@ -82,19 +82,19 @@ const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], vdot = (a, b) =>
 const vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /* limites permitidos para a largura w: devolve a altura h, o deslocamento lateral máximo e a faixa de t do centro */
-function stickerLimits(w) {
+function stickerLimits(w, band = BAND) {
   const h = w / RATIO;
-  return { h, xRange: Math.max(0, BAND.sMax - w / 2), tLo: BAND.tBottom + h / 2, tHi: BAND.tTop - h / 2 };
+  return { h, xRange: Math.max(0, band.sMax - w / 2), tLo: band.tBottom + h / 2, tHi: band.tTop - h / 2 };
 }
 /* width (m no plano), xoff (m, + = direita), yfrac (0 = embaixo … 1 = em cima) */
-function buildStickerMesh({ width = 0.14, xoff = 0, yfrac = 0.5 } = {}) {
-  const lim = stickerLimits(width); if (lim.tHi < lim.tLo) throw new Error('adesivo largo demais para a área');
+function buildStickerMesh({ width = 0.14, xoff = 0, yfrac = 0.5, patch = PATCH, band = BAND } = {}) {
+  const lim = stickerLimits(width, band); if (lim.tHi < lim.tLo) throw new Error('adesivo largo demais para a área');
   const cs = Math.max(-lim.xRange, Math.min(lim.xRange, xoff)), ct = lim.tLo + (lim.tHi - lim.tLo) * Math.max(0, Math.min(1, yfrac));
-  const R = quatMat(PATCH.locator.quat), pos = PATCH.locator.pos, eye = PATCH.eye, lift = 0.0025, hs = 0.003;
+  const R = quatMat(patch.locator.quat), pos = patch.locator.pos, eye = patch.eye, lift = 0.0025, hs = 0.003;
   const nu = Math.max(4, Math.round(width / 0.008)), nv = 12, H = width / RATIO, verts = [];
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
-    const s = cs - width / 2 + width * i / nu, t = ct + H / 2 - H * j / nv, P = patchPoint(s, t);
-    let n = vcross(vsub(patchPoint(s + hs, t), patchPoint(s - hs, t)), vsub(patchPoint(s, t + hs), patchPoint(s, t - hs)));
+    const s = cs - width / 2 + width * i / nu, t = ct + H / 2 - H * j / nv, P = patchPoint(s, t, patch);
+    let n = vcross(vsub(patchPoint(s + hs, t, patch), patchPoint(s - hs, t, patch)), vsub(patchPoint(s, t + hs, patch), patchPoint(s, t - hs, patch)));
     const l = Math.hypot(...n); n = n.map(q => q / l); if (vdot(n, vsub(eye, P)) < 0) n = n.map(q => -q);   // normal voltada para o olho
     const w = [P[0] + n[0] * lift, P[1] + n[1] * lift, P[2] + n[2] * lift];
     verts.push({ p: mulT(R, vsub(w, pos)), n: mulT(R, n), c: [255, 255, 255, 255], uv: [i / nu, j / nv] });
@@ -298,7 +298,7 @@ function findPmgPart(pmg, name) {
   if (found < 0) throw new Error('Parte não encontrada no interior: ' + name);
   return found;
 }
-function findPmgLocator(pmg, name) {
+function findPmgLocator(pmg, name, optional = false) {
   const count = readI32(pmg, 20), offset = readI32(pmg, 80);
   let found = null;
   for (let i = 0; i < count; i++) {
@@ -310,7 +310,7 @@ function findPmgLocator(pmg, name) {
       quat: [readF32(pmg, o + 24), readF32(pmg, o + 28), readF32(pmg, o + 32), readF32(pmg, o + 36)]
     };
   }
-  if (!found) throw new Error('Locator necessário não encontrado no interior: ' + name);
+  if (!found && !optional) throw new Error('Locator necessário não encontrado no interior: ' + name);
   return found;
 }
 function isPmdPartVisible(pmd, part) {
@@ -327,16 +327,19 @@ function isPmdPartVisible(pmd, part) {
   }
   return false;
 }
-function mergeFixedPmg(basePmg, stickerPmg, basePmd, material) {
+const MAX_STICKER_WHEEL_DIST = 0.3;   // m; nos interiores medidos o adesivo fica a ~0,24 m do locator do volante
+function mergeFixedPmg(basePmg, stickerPmg, basePmd, material, target = {}) {
+  const partName = target.part || 'part_24', hookupName = target.hookup || 'set_dashbrd';
   if (readU32(basePmg, 0) !== 0x506d6715 || readU32(stickerPmg, 0) !== 0x506d6715) throw new Error('Versão PMG inesperada.');
-  const baseCount = readI32(basePmg, 4), partIndex = findPmgPart(basePmg, 'part_24');
+  const baseCount = readI32(basePmg, 4), partIndex = findPmgPart(basePmg, partName);
   const partsOff = readI32(basePmg, 76), piecesOff = readI32(basePmg, 84), strOff = readI32(basePmg, 88);
   const strSize = readI32(basePmg, 92), vtxOff = readI32(basePmg, 96), vtxSize = readI32(basePmg, 100);
   const idxOff = readI32(basePmg, 104), idxSize = readI32(basePmg, 108);
   if (readI32(basePmg, 8) !== readI32(basePmd, 20) || readI32(basePmd, 12) !== baseCount) throw new Error('Contagens PMG/PMD incompatíveis.');
-  if (!isPmdPartVisible(basePmd, partIndex)) throw new Error('A parte part_24 não está visível em todas as variantes.');
-  const partEntry = partsOff + 24 * partIndex;
-  if (readI32(basePmg, partEntry + 12) + readI32(basePmg, partEntry + 8) !== baseCount) throw new Error('part_24 não é a última parte contígua do PMG.');
+  if (!isPmdPartVisible(basePmd, partIndex)) throw new Error('A parte ' + partName + ' não está visível em todas as variantes.');
+  const partEntry = partsOff + 24 * partIndex, partCount = readI32(basePmg, partEntry + 8), totalParts = readI32(basePmg, 8);
+  const at = readI32(basePmg, partEntry + 12) + partCount;   // a nova peça entra logo após a última peça da parte (as seguintes deslocam 1)
+  if (at > baseCount) throw new Error('Intervalo de peças inválido na parte ' + partName + '.');
   if (readI32(stickerPmg, 4) !== 1) throw new Error('A malha do adesivo deve conter exatamente uma peça.');
   const sourcePiece = readI32(stickerPmg, 84), verts = readI32(stickerPmg, sourcePiece + 4);
   const indices = readI32(stickerPmg, sourcePiece), stride = readI32(stickerPmg, sourcePiece + 60);
@@ -347,7 +350,7 @@ function mergeFixedPmg(basePmg, stickerPmg, basePmd, material) {
   const nrmRel = readI32(stickerPmg, sourcePiece + 68) - sourceVtxOff;
   if (posRel < 0 || nrmRel < 0) throw new Error('Streams de posição/normais inválidos.');
   const newVerts = stickerPmg.slice(sourceVtxOff, sourceVtxOff + sourceVtxSize);
-  const locator = findPmgLocator(basePmg, 'set_dashbrd'), matrix = rotationMatrix(locator.quat);
+  const locator = findPmgLocator(basePmg, hookupName), matrix = rotationMatrix(locator.quat);
   const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < verts; i++) {
     const o = i * stride, p = [readF32(newVerts, o + posRel), readF32(newVerts, o + posRel + 4), readF32(newVerts, o + posRel + 8)];
@@ -357,15 +360,19 @@ function mergeFixedPmg(basePmg, stickerPmg, basePmd, material) {
     n.forEach((v, k) => writeF32(newVerts, o + nrmRel + 4 * k, v));
   }
   const newIndices = stickerPmg.slice(sourceIdxOff, sourceIdxOff + sourceIdxSize);
-  const newPieceHeadersOff = piecesOff + 100 * baseCount, newStrOff = strOff + 100, newVtxOff = vtxOff + 100;
+  const newPieceHeadersOff = piecesOff + 100 * at, newStrOff = strOff + 100, newVtxOff = vtxOff + 100;
   const newIdxOff = idxOff + 100 + sourceVtxSize, newPieceVtxOff = vtxOff + vtxSize + 100;
   const newPieceIdxOff = idxOff + idxSize + 100 + sourceVtxSize;
   const output = new Uint8Array(basePmg.length + 100 + sourceVtxSize + sourceIdxSize);
   output.set(basePmg.subarray(0, piecesOff));
-  writeI32(output, partEntry + 8, readI32(basePmg, partEntry + 8) + 1);
+  writeI32(output, partEntry + 8, partCount + 1);
+  for (let j = 0; j < totalParts; j++) {
+    const first = readI32(basePmg, partsOff + 24 * j + 12);
+    if (j !== partIndex && first >= at) writeI32(output, partsOff + 24 * j + 12, first + 1);
+  }
   for (let i = 0; i < baseCount; i++) {
-    const o = piecesOff + 100 * i;
-    output.set(basePmg.subarray(o, o + 100), o);
+    const src = piecesOff + 100 * i, o = piecesOff + 100 * (i < at ? i : i + 1);
+    output.set(basePmg.subarray(src, src + 100), o);
     for (let f = 64; f <= 92; f += 4) { const value = readI32(output, o + f); if (value !== -1) writeI32(output, o + f, value + 100); }
     const indexOffset = readI32(output, o + 96);
     if (indexOffset !== -1) writeI32(output, o + 96, indexOffset + 100 + sourceVtxSize);
@@ -383,6 +390,8 @@ function mergeFixedPmg(basePmg, stickerPmg, basePmd, material) {
     const dx = readF32(newVerts, o) - center[0], dy = readF32(newVerts, o + 4) - center[1], dz = readF32(newVerts, o + 8) - center[2];
     radius = Math.max(radius, Math.hypot(dx, dy, dz));
   }
+  const wheel = findPmgLocator(basePmg, 'steering_w', true);
+  if (wheel && Math.hypot(...center.map((v, k) => v - wheel.pos[k])) > MAX_STICKER_WHEEL_DIST) throw new Error('A medição do adesivo não corresponde a este interior (adesivo longe do volante).');
   center.forEach((v, k) => { writeF32(piece, 20 + 4 * k, v); writeF32(piece, 36 + 4 * k, mn[k]); writeF32(piece, 48 + 4 * k, mx[k]); });
   writeF32(piece, 32, radius); output.set(piece, newPieceHeadersOff);
   output.set(basePmg.subarray(strOff, strOff + strSize), newStrOff);
@@ -439,31 +448,44 @@ async function buildFixedModFiles(packFile, rgba, w, h, handle, icon, opts = {})
   return buildFixedModFilesFromBase(basePmg, basePmd, rgba, w, h, handle, icon, opts);
 }
 /* Monta o mod fixo a partir dos bytes do interior (24_gt.pmg/.pmd) — origem do arquivo-base é problema do chamador (pack local, pasta do servidor…). */
+/* Caminhão fixo do FH5 (24_gt): usa a medição embutida (PATCH/BAND). */
+const FH5_TRUCK = { part: 'part_24', hookup: 'set_dashbrd', label: 'FH5', readme: ['Adesivo fixo no interior 24_gt do FH5. Não é item de loja e não ocupa o encaixe das canecas.', 'Ative este mod depois do Pack Acessorios dos Volvo FH5.'] };
 function buildFixedModFilesFromBase(basePmg, basePmd, rgba, w, h, handle, icon, opts = {}) {
+  return buildTruckModFiles(FH5_TRUCK, [{ pmgPath: FIXED_INTERIOR_PMG, pmdPath: FIXED_INTERIOR_PMD, pmg: basePmg, pmd: basePmd }], rgba, w, h, handle, icon, opts);
+}
+/* truck: { part, hookup, label, readme[], patch?, band? }; interiors: [{ pmgPath, pmdPath, pmg, pmd, patch?, band? }].
+   Cada interior pode ter a própria medição (patch/band), pois cabines diferentes têm painéis diferentes; sem ela vale a do caminhão. */
+function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {}) {
   handle = cleanHandle(handle);
   if (!handle) throw new Error('Digite um usuário válido.');
-  const generated = buildModFiles(rgba, w, h, handle, icon, opts);
-  const get = path => {
+  if (!interiors.length) throw new Error('Nenhum interior informado.');
+  const cache = new Map();   // uma geração por medição distinta (a textura é a mesma em todas)
+  const generate = it => {
+    const patch = it.patch || truck.patch || PATCH, band = it.band || truck.band || BAND, key = JSON.stringify([patch.locator, patch.pos.length, patch.pos[0], band]);
+    if (!cache.has(key)) cache.set(key, buildModFiles(rgba, w, h, handle, icon, { ...opts, patch, band }));
+    return cache.get(key);
+  };
+  const pick = (generated, path) => {
     const file = generated.find(entry => entry.name === path);
     if (!file) throw new Error('Arquivo gerado ausente: ' + path);
     return file.data;
   };
-  const stickerPmg = get(MOD_DIR + '/insta_tag.pmg'), stickerPmd = get(MOD_DIR + '/insta_tag.pmd');
-  const material = materialPathFromPmd(stickerPmd, 0), materialIndex = readI32(basePmd, 4);
-  const fixedPmg = mergeFixedPmg(basePmg, stickerPmg, basePmd, materialIndex);
-  const fixedPmd = mergeFixedPmd(basePmd, material);
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '\tpackage_version: "0.1"',
-    '\tdisplay_name: "Insta Sticker FH5 (fixo) - @' + handle + '"', '\tauthor: "Insta Sticker Generator"',
-    '\tdescription_file: "readme.txt"', '\tmp_mod_optional: true', '}', '}']);
-  const readme = CRLF(['Adesivo fixo no interior 24_gt do FH5. Não é item de loja e não ocupa o encaixe das canecas.',
-    'Ative este mod depois do Pack Acessorios dos Volvo FH5.']);
-  return [
+  const target = { part: truck.part, hookup: truck.hookup };
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "0.1"',
+    '	display_name: "Insta Sticker ' + truck.label + ' (fixo) - @' + handle + '"', '	author: "Insta Sticker Generator"',
+    '	description_file: "readme.txt"', '	mp_mod_optional: true', '}', '}']);
+  const files = [
     { name: 'manifest.sii', data: enc.encode(manifest) },
-    { name: 'readme.txt', data: enc.encode(readme) },
-    { name: FIXED_INTERIOR_PMG, data: fixedPmg },
-    { name: FIXED_INTERIOR_PMD, data: fixedPmd },
-    { name: MOD_DIR + '/insta_tag.mat', data: get(MOD_DIR + '/insta_tag.mat') },
-    { name: MOD_DIR + '/insta_tag.tobj', data: get(MOD_DIR + '/insta_tag.tobj') },
-    { name: MOD_DIR + '/insta_tag.dds', data: get(MOD_DIR + '/insta_tag.dds') }
+    { name: 'readme.txt', data: enc.encode(CRLF(truck.readme)) }
   ];
+  let shared = null;
+  for (const it of interiors) {
+    const generated = generate(it);
+    shared = shared || generated;
+    const stickerPmg = pick(generated, MOD_DIR + '/insta_tag.pmg'), material = materialPathFromPmd(pick(generated, MOD_DIR + '/insta_tag.pmd'), 0);
+    files.push({ name: it.pmgPath, data: mergeFixedPmg(it.pmg, stickerPmg, it.pmd, readI32(it.pmd, 4), target) });
+    files.push({ name: it.pmdPath, data: mergeFixedPmd(it.pmd, material) });
+  }
+  for (const name of ['insta_tag.mat', 'insta_tag.tobj', 'insta_tag.dds']) files.push({ name: MOD_DIR + '/' + name, data: pick(shared, MOD_DIR + '/' + name) });
+  return files;
 }
