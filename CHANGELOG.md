@@ -16,8 +16,8 @@ Ainda **não há versão publicada**. O patch fixo foi confirmado pelo usuário 
 
 ### Adicionado / Added
 
-- **Gerador em HTML (offline)**: selecione o pack FH5 local, digite o `@usuario`, ajuste o visual e gere diretamente o mod fixo `.scs`. O pack não é enviado; sem servidor, rede ou dependências.
-  / **HTML generator (offline)**: select the local FH5 pack, enter the `@username`, adjust the design and directly generate the fixed `.scs` mod. The pack is never uploaded; no server, network or dependencies.
+- **Gerador em HTML**: escolha o caminhão, digite o `@usuario`, ajuste o visual e gere o mod fixo `.scs`. Os dados dos caminhões ficam em `trucks/` e são lidos do próprio servidor (`node tools/serve.js`); o usuário não envia nada nem precisa ter o pack.
+  / **HTML generator**: pick the truck, enter the `@username`, adjust the design and generate the fixed `.scs` mod. Truck data lives in `trucks/` and is read from the same server (`node tools/serve.js`); the user uploads nothing and does not need the pack.
 - **Modelo 3D do adesivo** (`.pmg`/`.pmd`) escrito por código, sem Blender; o escritor reproduz um modelo real do pack byte a byte (exceto 3 campos de raio de visibilidade).
   / **3D decal model** (`.pmg`/`.pmd`) written by code, without Blender; the writer reproduces a real pack model byte for byte (except 3 visibility-radius fields).
 - **Malha projetada a partir do olho do motorista**: o adesivo acompanha a superfície real da capa da coluna de direção (folga de 2,5 mm).
@@ -28,6 +28,7 @@ Ainda **não há versão publicada**. O patch fixo foi confirmado pelo usuário 
   / **Scania NTG (normal and super cabs)**: `trucks/scania_ntg/truck.json` with per-interior measurement; the decal goes into the `basic` part (piece inserted mid-table). **Not yet tested in-game.**
 - Interiores-base lidos da pasta `trucks/` (`tools/extract_truck.js`, `tools/make_fixed.js`), sem o pack do usuário. / Base interiors read from `trucks/` folder, no user pack needed.
 - `patch2.json` com 5 casas decimais (227 KB → 109 KB). / `patch2.json` at 5 decimals (227 KB → 109 KB).
+- `gerador.html` de 284 KB para ≈ 53 KB: medições e interiores saem do HTML e passam a vir de `trucks/`; removida a leitura do pack pelo navegador (HashFS). / `gerador.html` from 284 KB to ≈ 53 KB: measurements and interiors moved to `trucks/`; browser-side pack (HashFS) reading removed.
 - Ferramentas de desenvolvimento: leitor/escritor de modelos, localizador de arquivos no HashFS (CityHash64), renderizador de conferência e testes de ponta a ponta.
   / Developer tools: model reader/writer, HashFS file locator (CityHash64), verification renderer and end-to-end tests.
 - `scripts/promote-to-main.ps1`: promoção `dev → main` com a tag `vX.Y.Z+ets2.A.B`, sem os arquivos locais da `dev`; resolve sozinho o conflito comum nesses arquivos e aborta em qualquer outro. / `scripts/promote-to-main.ps1`: `dev → main` promotion with the `vX.Y.Z+ets2.A.B` tag, without the `dev`-only local files; it auto-resolves the common conflict on those files and aborts on any other.

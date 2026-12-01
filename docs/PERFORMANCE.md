@@ -23,7 +23,7 @@ Uso de memória no núcleo: ≈ 7 MB de heap.
 
 | Item | Tamanho | Observação |
 |---|---|---|
-| `gerador.html` | ≈ 144 KB | ≈ 109 KB é o mapa de projeção (`patch2.json`) embutido. |
+| `gerador.html` | ≈ 53 KB | Só núcleo e interface. As medições ficam em `trucks/<id>/truck.json` (≈ 110–140 KB) e os interiores em `trucks/<id>/*.pmg|pmd` (4–6 MB cada), buscados ao gerar. |
 | `.scs` gerado | ≈ 387 KB | 350 KB é a textura 1024×256 com 11 mipmaps. |
 | Modelo (`.pmg`) | ≈ 11,7 KB | 247 vértices, 432 triângulos (largura 14 cm). |
 
@@ -81,6 +81,6 @@ const run = fn => { fn(); const a = []; for (let i = 0; i < 15; i++) { const s =
 console.log('buildModFiles (ms, mediana):', run(() => C.buildModFiles(rgba, W, H, 'usuario', icon, { width: 0.14, xoff: 0, yfrac: 1 })).toFixed(1));
 ```
 
-No navegador: DevTools → Performance → selecionar o pack local e clicar em "Gerar mod fixo (.scs)". O gerador lê somente o índice HashFS e os arquivos do interior, não o pack inteiro. Testes de malha: `node tools/test_mod.js …`.
+No navegador (via `node tools/serve.js`): DevTools → Performance → escolher o caminhão e clicar em "Gerar mod (.scs)". Medido: ≈ 0,2 s por geração (FH5 e NTG), incluindo a leitura dos interiores locais. Testes de malha: `node tools/test_mod.js …`.
 
 Regra: registrar a máquina, o navegador/Node e o tamanho da entrada junto com cada número.

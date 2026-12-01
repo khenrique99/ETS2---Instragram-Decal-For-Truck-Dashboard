@@ -10,14 +10,14 @@ pelas ferramentas, (3) segredos/dados pessoais no Git e (4) a futura versão par
 |---|---|---|---|
 | Campo `@usuario` | Qualquer pessoa (e, no site, qualquer visitante) | Injeção em arquivos `.sii`/`readme` do mod; XSS na página | Mitigado (abaixo) |
 | Cores, sliders, textos de tamanho | Usuário | Valores fora da faixa que quebrem a geometria | Mitigado (limites no núcleo) |
-| Pack `.scs` selecionado no navegador | Usuário | Arquivo malformado que cause leitura fora dos limites ou travamento | Índice/offsets validados; leitura parcial e descompressão limitada |
+| Arquivos de `trucks/` servidos ao navegador | Mantenedor | Arquivo adulterado no servidor; id de caminhão forjado na URL | Ids validados (`/^[a-z0-9_-]+$/`); `serve.js` serve só uma lista permitida |
 | `.scs`/`.pmg` lidos pelas ferramentas CLI | Usuário/terceiros | Arquivo malformado que cause leitura fora dos limites ou travamento | Parcial — ver lacunas |
 | Repositório Git | Desenvolvedor | Vazamento de segredos, fotos, dados de terceiros | Mitigado por `.gitignore` e revisão |
 | Site futuro | Visitantes anônimos | CSP, cabeçalhos, XSS, abuso | **Pendente** |
 
 ## Controles em vigor (verificados no código)
 
-1. **Sem rede e sem recursos externos.** O `gerador.html` não tem `fetch`, `XMLHttpRequest`, scripts, fontes ou imagens remotas. O pack escolhido é lido com a File API, processado localmente e nunca enviado.
+1. **Sem recursos externos e nada do usuário sai da página.** O `gerador.html` só faz `fetch` do mesmo servidor (`trucks/index.json`, `trucks/<id>/truck.json` e os `.pmg/.pmd` do caminhão); sem scripts, fontes ou imagens remotas. O usuário não envia arquivo nenhum.
 2. **Zero dependências.** Não há `package.json` nem bibliotecas de terceiros em tempo de execução; a superfície de cadeia de suprimentos é nula hoje.
 3. **Entrada do `@usuario` sanitizada.** `cleanHandle` remove tudo fora de `[A-Za-z0-9._]` e limita a 30 caracteres. Isso impede aspas, quebras de linha e `@@` que alterariam o `.sii`, e caracteres HTML. A interface usa `textContent` (não `innerHTML`) para mostrar valores.
 4. **Nomes de arquivo no ZIP são fixos** (definidos pelo código, nunca vindos do usuário): sem *path traversal*.
@@ -68,4 +68,4 @@ Como o projeto está em fase de teste, não há prazo formal de resposta; vulner
 - [ ] Alguma chamada de rede, recurso externo ou dependência nova? (Não deveria haver.)
 - [ ] Algum arquivo de terceiros, foto ou segredo no `git status`?
 - [ ] Os limites de entrada (largura, deslocamento, altura) continuam recortados no núcleo?
-- [ ] O pack escolhido é lido somente localmente e a descompressão tem limite de tamanho?
+- [ ] O `fetch` continua só no mesmo servidor, com ids validados, e o `serve.js`/o site não expõem os packs `.scs` nem outros arquivos fora da lista?

@@ -7,8 +7,8 @@ Pack do caminhão: *Pack Acessórios dos Volvos FH5* (Tonho Nunes), com a cabine
 
 ## Preparação
 
-1. Abra [`gerador.html`](../gerador.html), digite um usuário e selecione o pack local *Pack Acessorios dos Volvo_FH5.scs*.
-2. Clique em **Gerar mod fixo (.scs)** e salve `Insta_Sticker_Fixo_teste123.scs` em `Documentos\Euro Truck Simulator 2\mod`.
+1. Rode `node tools/serve.js`, abra <http://localhost:8080/gerador.html>, escolha o caminhão e digite um usuário.
+2. Clique em **Gerar mod (.scs)** e salve `Insta_Sticker_Fixo_<caminhao>_teste123.scs` em `Documentos\Euro Truck Simulator 2\mod`.
 3. No Gerenciador de Mods, ative o pack do Tonho Nunes e o mod fixo, nessa ordem. Deixe desativadas as versões antigas `Insta_Sticker_Volante_...`.
 4. Inicie o jogo com `-nointro -developer` e carregue o perfil.
 5. Tenha à mão `Documentos\Euro Truck Simulator 2\game.log.txt`. Procure por `instafixed`, `24_gt.pmg`, `24_gt.pmd`, `error` e `warning`.

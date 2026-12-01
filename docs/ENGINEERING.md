@@ -8,25 +8,25 @@ Complementa o [`README.md`](../README.md) (uso).
 1. **Verdade de campo antes de suposição.** Todo formato binário (PMG, PMD, tobj, DDS) foi conferido contra arquivos reais do pack,
    e a geometria foi medida no modelo, não estimada. Ao tocar em qualquer um deles, a mudança só entra se o teste contra o arquivo real continuar passando.
 2. **Núcleo puro, interface fina.** A lógica (geometria, escritores, ZIP) não depende de DOM e roda igual no navegador e no Node; é isso que permite testar.
-3. **Autocontido e offline.** O `gerador.html` não faz chamadas de rede e não tem dependências. Isso é um requisito, não um acaso (ver [`SECURITY.md`](../SECURITY.md)).
-4. **Gerado ≠ fonte.** O núcleo no HTML é gerado; a fonte é `tools/core_model.js` + `tools/patch2.json`. Nunca editar o bloco entre `/*MODEL_BEGIN*/` e `/*MODEL_END*/` à mão.
+3. **Sem recursos externos.** O `gerador.html` não tem dependências nem chama outro servidor; só lê os dados do caminhão do próprio servidor (`trucks/`). Isso é um requisito, não um acaso (ver [`SECURITY.md`](../SECURITY.md)).
+4. **Gerado ≠ fonte.** O núcleo no HTML é gerado; a fonte é `tools/core_model.js`. Nunca editar o bloco entre `/*MODEL_BEGIN*/` e `/*MODEL_END*/` à mão.
 5. **Dizer o que não foi verificado.** O que só o jogo confirma é registrado como risco, não como fato.
 
 ## Arquitetura
 
 ```
 tools/core_model.js ─┐
-tools/patch2.json ───┼─► tools/build_gerador.js ─► gerador.html ─► pack FH5 selecionado
-núcleo (DDS, ZIP) ───┘                                             └─► mod fixo .scs
+trucks/<id>/truck.json ┬─► (buscado ao escolher o caminhão) ─► gerador.html ─► mod fixo .scs
+trucks/<id>/*.pmg|pmd ──┘            (interiores extraídos do pack; fora do Git)
 ```
 
 | Camada | Arquivos | Regra |
 |---|---|---|
-| Núcleo (sem DOM) | `core_model.js`, trecho `<script id="core">` do HTML | Imagem, malha, leitura HashFS e integração PMG/PMD. |
-| Interface | `<script>` final do `gerador.html` | Lê controles e pack local, chama o núcleo e salva o SCS final. |
+| Núcleo (sem DOM) | `core_model.js`, trecho `<script id="core">` do HTML | Imagem, malha, escrita PMG/PMD e integração do adesivo ao interior. |
+| Interface | `<script>` final do `gerador.html` | Lista os caminhões, lê controles, busca os dados do caminhão, chama o núcleo e salva o SCS final. |
 | Ferramentas de desenvolvimento | `tools/*.js` | Podem usar `fs` e ler o pack; **não** vão para o navegador. |
 | Montagem alternativa | `tools/build_fixed_interior.ps1` | Fluxo por PowerShell; o painel HTML faz a integração final diretamente. |
-| Dados medidos | `tools/patch2.json` | Pontos no referencial `steering_w` e transformação `set_dashbrd`; gerado por `make_patch2.js`, não editar à mão. |
+| Dados medidos | `trucks/<id>/truck.json` | Pontos no referencial `steering_w` (um mapa por interior), parte alvo e região do adesivo; gerado por `make_patch2.js` + `measure.json`, não editar à mão. |
 
 ## Fluxo de branches e releases
 
@@ -53,16 +53,16 @@ Só se promove e se cria tag de algo **testado dentro do jogo** (roteiro: [`TEST
 
 Uma mudança está pronta quando:
 
-- [ ] `node tools/build_gerador.js` foi rodado se `core_model.js`, `patch2.json` ou o núcleo mudaram.
+- [ ] `node tools/build_gerador.js` foi rodado se `core_model.js` ou o núcleo mudaram.
 - [ ] `node tools/test_pmgwrite.js` e `node tools/test_mod.js` terminam sem falhas (comandos em [Como rodar os testes](#como-rodar-os-testes)).
-- [ ] O HTML abre sem erros, lê o pack selecionado e **Gerar mod fixo** produz um SCS com `24_gt.pmg/.pmd` integrado e sem definição de acessório.
+- [ ] Pelo `node tools/serve.js`, o HTML abre sem erros, lista os caminhões e **Gerar mod** produz um SCS com os interiores integrados e sem definição de acessório.
 - [ ] Se a geometria ou a posição mudou: render de conferência (`tools/render.js`) revisado visualmente.
 - [ ] Docs atualizados (`README.md` se mudou o uso; `docs/` se mudou um fato técnico).
 - [ ] Sem arquivos de terceiros, fotos pessoais ou segredos no commit (`git status` revisado).
 
 ## Versionamento
 
-- O arquivo-base usa `package_version` `0.3`; o mod fixo final usa `0.1` em `buildFixedModFiles`. Atualizar ambos quando o formato correspondente mudar.
+- O mod fixo usa `package_version` `0.1` em `buildTruckModFiles`. Atualizar quando o formato mudar. (`buildModFiles` ainda gera um acessório-base legado só para aproveitar o modelo/material; ver pendência de limpeza.)
 - [`CHANGELOG.md`](../CHANGELOG.md) (Keep a Changelog, pt-BR/en): toda mudança entra em `Unreleased` no PR para a `dev`; na promoção vira `[X.Y.Z]`.
 - Notas da release em pt-BR e inglês (compatibilidade com a versão do ETS2 e do pack, instalação, arquivos, novidades), em `docs/release-notes-X.Y.Z.md`.
 - Dívida: hoje a versão está escrita no meio do texto do manifesto; extrair para uma constante única.
@@ -73,7 +73,7 @@ Uma mudança está pronta quando:
 |---|---|---|
 | Fidelidade de formato | `test_pmgwrite.js` | Escritor reproduz `a.pmg`/`a.pmd` reais byte a byte (exceto 3 campos de raio de visibilidade). |
 | Ponta a ponta | `test_mod.js` | Arquivo-base: modelo relido, vértices sobre a superfície real, convenção de faces/UV, variações dos controles, `.scs` válido. |
-| Geração no navegador | Gerador HTML + pack FH5 selecionado | Modelo do pack com a malha incorporada em `part_24`, PMD atualizado e sem definição de acessório. |
+| Geração no navegador | `node tools/serve.js` + escolher o caminhão | Interiores do caminhão com a malha incorporada na parte alvo, PMD atualizado e sem definição de acessório. |
 | Visual | `render.js` | Conferência humana da posição e da aparência. |
 | **No jogo (manual)** | Usuário confirmou | Patch fixo atrás da coluna; a saída direta do HTML ainda precisa ser testada no jogo. |
 | **No jogo (automático)** | **não existe** | O jogo e a câmera real não são automatizados pelos testes locais. |

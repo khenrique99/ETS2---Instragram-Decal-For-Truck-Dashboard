@@ -1,18 +1,18 @@
 # ETS2 – Instagram Decal for Truck Dashboard
 
 Gerador de **adesivo do Instagram (`@usuario`) fixo na coluna do volante do Volvo FH5** no Euro Truck Simulator 2.
-O painel lê localmente o pack FH5 selecionado e gera diretamente o mod fixo final.
+Escolha o caminhão, digite o usuário, ajuste o visual e gere o mod fixo final. Os dados de cada caminhão ficam na pasta [`trucks/`](trucks/README.md).
 
-> **Status:** o usuário confirmou no jogo que o mod fixo ficou na posição desejada. A geração direta pelo HTML também foi testada com o pack local no navegador; confira novamente no jogo após gerar outras opções.
+> **Status:** o patch fixo do Volvo FH5 foi confirmado no jogo. A geração direta pelo HTML foi testada no navegador para FH5 e Scania NTG. **O Scania NTG (cabines normal e super) ainda não foi testado no jogo.**
 
 ## Como usar
 
-1. Abra [`gerador.html`](gerador.html) no Chrome ou Edge.
-2. Digite o usuário, ajuste o visual e selecione o arquivo local *Pack Acessorios dos Volvo_FH5.scs*.
-3. Clique em **Gerar mod fixo (.scs)**. Na janela de salvamento, escolha `Documentos\Euro Truck Simulator 2\mod`.
-4. No Gerenciador de Mods, ative o pack e `Insta_Sticker_Fixo_<usuario>.scs`, nessa ordem. Desative versões antigas `Insta_Sticker_Volante_...`.
+1. Rode `node tools/serve.js` e abra <http://localhost:8080/gerador.html> no Chrome ou Edge (o navegador não lê `trucks/` por `file://`).
+2. Escolha o caminhão, digite o usuário e ajuste o visual.
+3. Clique em **Gerar mod (.scs)**. Na janela de salvamento, escolha `Documentos\Euro Truck Simulator 2\mod`.
+4. No Gerenciador de Mods, ative o pack do caminhão e, depois, `Insta_Sticker_Fixo_<caminhao>_<usuario>.scs`. Desative versões antigas do adesivo.
 
-O pack é processado localmente no navegador e não é enviado. O mod final integra o adesivo ao interior: não é comprado na loja e não ocupa o encaixe das canecas.
+Nada do usuário é enviado: a página só lê os arquivos do próprio servidor. O mod final integra o adesivo ao interior: não é comprado na loja e não ocupa o encaixe das canecas.
 
 Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) — ele diz o motivo.
 
@@ -20,10 +20,12 @@ Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) 
 
 | Parte | O que faz |
 |---|---|
-| `gerador.html` | Interface offline que gera o mod fixo a partir do pack selecionado pelo usuário. |
-| `tools/core_model.js` | Código-fonte da malha, leitura HashFS e integração PMG/PMD; `tools/build_gerador.js` o emenda no HTML. |
+| `gerador.html` | Interface: caminhão, visual e posição do adesivo, botão de gerar. Núcleo embutido (~50 KB). |
+| `tools/core_model.js` | Código-fonte da malha, do PMG/PMD e do mod; `tools/build_gerador.js` o emenda no HTML. |
 | `tools/build_fixed_interior.ps1` | Alternativa local por PowerShell para montar o mod a partir de um arquivo-base. |
-| `tools/patch2.json` | Mapa de projeção no referencial do volante (`steering_w`) + transformação do slot `set_dashbrd`. |
+| `trucks/<id>/truck.json` | Por caminhão: parte do interior, região do adesivo e mapa de projeção (um por interior). Interiores `.pmg/.pmd` ficam fora do Git. |
+| `tools/serve.js` | Servidor local mínimo para abrir o gerador; serve só o gerador e os arquivos de `trucks/` necessários. |
+| `tools/extract_truck.js` · `make_fixed.js` | Extrai os interiores do pack para `trucks/<id>/` · gera o mod pela linha de comando. |
 | `tools/pmgread.js` / `pmgwrite.js` | Leitor e escritor de `.pmg` v0x15 / `.pmd` v4. |
 | `tools/render.js` | Renderizador de teste da cabine com o adesivo (PNG). |
 | `tools/test_mod.js`, `test_pmgwrite.js` | Testes de ponta a ponta (precisam do pack — ver [`docs/ENGINEERING.md`](docs/ENGINEERING.md)). |
@@ -34,7 +36,7 @@ no interior `24_gt` do FH5, usado pelas variantes 2026 Facelift robust, dynamic 
 ## Desenvolvimento
 
 ```powershell
-# regenerar o gerador.html depois de editar tools/core_model.js ou tools/patch2.json
+# regenerar o gerador.html depois de editar tools/core_model.js
 node tools/build_gerador.js
 
 # gerar um arquivo-base para a alternativa PowerShell (PNG 1024x256, usuário, largura mm, deslocamento mm, altura %)
@@ -72,8 +74,8 @@ Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev →
 
 - O usuário confirmou o patch fixo no jogo; a saída direta do HTML ainda precisa ser confirmada no jogo.
 - Medido no interior `24_gt` (2026 Facelift robust/dynamic/progressive). Outros interiores mudam a posição.
-- O mod fixo altera o interior `24_gt`; funciona apenas com o pack FH5 que fornece esse modelo.
-- O gerador suporta o interior `24_gt` do pack FH5; outros packs/interiores não são compatíveis.
+- O mod fixo substitui o interior do caminhão: funciona só com o pack do caminhão correspondente ativo antes dele.
+- Suportados: Volvo FH5 (`24_gt`) e Scania NTG (cabines normal e super). Volvo FH3/FH4 ficam para outra etapa (o pack não traz a cabine).
 - A posição do olho do motorista (câmera) foi estimada; se a real for diferente, o adesivo pode parecer esticado na rampa.
 - Um adesivo por vez: gerar outro substitui o anterior.
 
@@ -82,7 +84,7 @@ Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev →
 - Testar no jogo arquivos gerados com diferentes usuários e opções visuais.
 - Versão para o site (gerador online).
 - Suporte a outros interiores do FH5.
-- Suporte a caminhões de outros mods (por exemplo, Scania): selecionar o mod, identificar o interior e calibrar a posição para cada cabine; avaliar um único `.scs` com patches separados para Volvo e Scania.
+- Volvo FH3/FH4: exige os arquivos de cabine do jogo; avaliar acessório de loja (sem copiar a cabine).
 
 ## Créditos e avisos
 

@@ -2,7 +2,7 @@
 
 Gerador **offline, em HTML**, que monta um mod (`.scs`) para Euro Truck Simulator 2 com um **adesivo do Instagram (`@usuario`)
 fixo na coluna do volante do Volvo FH5** do *Pack Acessórios dos Volvos FH5* (Tonho Nunes): textura, modelo 3D (`.pmg/.pmd` escritos por código)
-integrado ao interior `24_gt` do pack (mod fixo: não é item de loja nem ocupa `set_dashbrd`). O usuário seleciona o pack localmente no navegador; nada é enviado. Sem servidor, sem conta, sem rede. Nunca toca no jogo: só gera arquivos de mod.
+integrado ao interior do pack (mod fixo: não é item de loja nem ocupa `set_dashbrd`). Caminhões: Volvo FH5 e Scania NTG, cada um com `truck.json` + interiores em `trucks/<id>/`. Sem conta, sem rede externa; nada do usuário sai da página.
 
 Repositório: https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard
 
@@ -127,10 +127,10 @@ node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # po
 ## 4. Arquitetura
 
 ```
-tools/core_model.js ─┐
-tools/patch2.json ───┼─► tools/build_gerador.js ─► gerador.html (núcleo + interface) ─► .scs
-núcleo (DDS, ZIP) ───┘                                   ▲
-                                                         └─ tools/make_scs.js (mesma saída, linha de comando)
+trucks/<id>/truck.json ┬─► gerador.html (fetch, mesmo servidor; `node tools/serve.js`) ─► .scs
+trucks/<id>/*.pmg|pmd ──┘     ▲ núcleo: tools/core_model.js ─► tools/build_gerador.js
+                                  └─ tools/make_fixed.js (mesma saída, linha de comando)
+
 docs/        engenharia, código limpo, performance
 dist/        (removido) saída local de build; não versionar .scs gerados
 tools/       build, leitura/escrita de modelos, render e testes (offline)
