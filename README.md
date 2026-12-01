@@ -50,6 +50,7 @@ repositório. Os passos estão em [`docs/ENGINEERING.md`](docs/ENGINEERING.md#co
 
 | Documento | Assunto |
 |---|---|
+| [`docs/NEXT-SITE.md`](docs/NEXT-SITE.md) | Guia para levar o gerador ao site (Next.js/React): dados, núcleo, interface, segurança e testes de aceitação. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Arquitetura, fluxo de branches, definição de pronto, versionamento, decisões e dívidas. |
 | [`docs/CLEAN_CODE.md`](docs/CLEAN_CODE.md) | Regras de código, nomes, erros, testes, commits e checklist de revisão. |
 | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Tempos e tamanhos medidos, orçamentos, regras e como medir. |

@@ -10,9 +10,11 @@ mudar sem aviso.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/). Versions before 1.0.0 may change without notice.
 
-Ainda **não há versão publicada**. O patch fixo foi confirmado pelo usuário no jogo; o fluxo direto pelo HTML foi validado no navegador. / There is **no published version yet**. The user confirmed the fixed patch in-game; direct HTML generation was validated in the browser.
+Pré-lançamento **0.3.0-beta** (ETS2 1.62): o patch fixo do FH5 foi confirmado pelo usuário no jogo; o Scania NTG ainda **não foi testado no jogo**. / Pre-release **0.3.0-beta** (ETS2 1.62): the FH5 fixed patch was confirmed in-game by the user; the Scania NTG has **not been tested in-game** yet.
 
 ## [Unreleased]
+
+## [0.3.0-beta] - 2026-12-01 (pré-lançamento / pre-release, ETS2 1.62)
 
 ### Adicionado / Added
 
@@ -29,6 +31,9 @@ Ainda **não há versão publicada**. O patch fixo foi confirmado pelo usuário 
 - Interiores-base lidos da pasta `trucks/` (`tools/extract_truck.js`, `tools/make_fixed.js`), sem o pack do usuário. / Base interiors read from `trucks/` folder, no user pack needed.
 - `patch2.json` com 5 casas decimais (227 KB → 109 KB). / `patch2.json` at 5 decimals (227 KB → 109 KB).
 - `gerador.html` de 284 KB para ≈ 53 KB: medições e interiores saem do HTML e passam a vir de `trucks/`; removida a leitura do pack pelo navegador (HashFS). / `gerador.html` from 284 KB to ≈ 53 KB: measurements and interiors moved to `trucks/`; browser-side pack (HashFS) reading removed.
+- `tools/core_base.js` (DDS, ZIP, `cleanHandle`) separado do `gerador.html`: o núcleo passa a ter duas fontes (`core_base.js` + `core_model.js`), montadas por `build_gerador.js`. / `tools/core_base.js` (DDS, ZIP, `cleanHandle`) split out of `gerador.html`: the core now has two sources (`core_base.js` + `core_model.js`) assembled by `build_gerador.js`.
+- `tools/build_core_esm.js` (núcleo como módulo ES para o site) e `docs/NEXT-SITE.md` (guia para o site em Next.js). / `tools/build_core_esm.js` (core as an ES module for the website) and `docs/NEXT-SITE.md` (Next.js website guide).
+- `package_version` do mod fixo: `0.3`. / Fixed mod `package_version`: `0.3`.
 - Ferramentas de desenvolvimento: leitor/escritor de modelos, localizador de arquivos no HashFS (CityHash64), renderizador de conferência e testes de ponta a ponta.
   / Developer tools: model reader/writer, HashFS file locator (CityHash64), verification renderer and end-to-end tests.
 - `scripts/promote-to-main.ps1`: promoção `dev → main` com a tag `vX.Y.Z+ets2.A.B`, sem os arquivos locais da `dev`; resolve sozinho o conflito comum nesses arquivos e aborta em qualquer outro. / `scripts/promote-to-main.ps1`: `dev → main` promotion with the `vX.Y.Z+ets2.A.B` tag, without the `dev`-only local files; it auto-resolves the common conflict on those files and aborts on any other.
@@ -39,4 +44,6 @@ Ainda **não há versão publicada**. O patch fixo foi confirmado pelo usuário 
 
 - **O SCS gerado diretamente pelo HTML ainda precisa ser confirmado no jogo.** O patch fixo anterior foi confirmado pelo usuário.
   / **The SCS generated directly by the HTML still needs in-game confirmation.** The previous fixed patch was confirmed by the user.
+- **Scania NTG não testado no jogo** (cabines normal e super). / **Scania NTG not tested in-game** (normal and super cabs).
+- Volvo FH3/FH4 não suportado: o pack só traz acessórios; a cabine está nos arquivos do jogo. / Volvo FH3/FH4 unsupported: the pack only ships accessories; the cab lives in the game files.
 - Posição da câmera do motorista estimada. / Driver camera position is estimated.
