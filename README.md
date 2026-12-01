@@ -1,22 +1,18 @@
 # ETS2 – Instagram Decal for Truck Dashboard
 
-Gerador de **adesivo do Instagram (`@usuario`) para o painel do Volvo FH5** no Euro Truck Simulator 2.
-Você digita o usuário, ajusta tamanho e posição, e o gerador monta o mod (`.scs`) já com o modelo 3D,
-o acessório da loja de tuning e o ícone — tudo no navegador, sem instalar nada.
+Gerador de **adesivo do Instagram (`@usuario`) fixo na coluna do volante** no Euro Truck Simulator 2 (Volvo FH5 e Scania NTG).
+Você informa o arquivo `.scs` do pack do caminhão que **já tem**, ajusta o adesivo e gera o mod. O gerador não inclui nem envia nenhum arquivo do pack.
 
-> **Status: não testado dentro do jogo.** O modelo foi validado contra arquivos reais do pack e a posição foi
-> medida na geometria do painel, mas só o jogo confirma. Veja [Limitações conhecidas](#limitações-conhecidas).
+> **Status:** o patch fixo do Volvo FH5 foi confirmado no jogo. A geração direta pelo HTML foi testada no navegador para FH5 e Scania NTG. **O Scania NTG (cabines normal e super) ainda não foi testado no jogo.**
 
 ## Como usar
 
-1. Abra [`gerador.html`](gerador.html) no navegador (funciona offline).
-2. Digite o usuário (sem o `@`), escolha fundo, cores e ícone, e ajuste tamanho/posição.
-3. Clique em **Gerar mod (.scs)**.
-4. Copie o `.scs` para `Documentos\Euro Truck Simulator 2\mod` e ative-o **depois** do pack
-   *Pack Acessórios dos Volvos FH5* (Tonho Nunes), que é o mod do caminhão.
-5. No jogo: loja de tuning → decoração interior do painel.
+1. Rode `node tools/serve.js` e abra <http://localhost:8080/gerador.html> no Chrome ou Edge (o navegador não lê `trucks/` por `file://`).
+2. Escolha o caminhão e selecione o arquivo `.scs` do pack dele (o gerador reconhece o pack e confere se é o do caminhão escolhido). Digite o usuário e ajuste o visual.
+3. Clique em **Gerar mod (.scs)**. Na janela de salvamento, escolha `Documentos\Euro Truck Simulator 2\mod`.
+4. No Gerenciador de Mods, ative o pack do caminhão e, depois, `Insta_Sticker_Fixo_<caminhao>_<usuario>.scs`. Desative versões antigas do adesivo.
 
-Um exemplo já gerado está em [`dist/`](dist/).
+O pack é lido **só no seu navegador** (apenas os arquivos do interior) e nada é enviado. O mod gerado contém uma cópia alterada do interior do seu pack e fica só no seu computador: não é comprado na loja e não ocupa o encaixe das canecas.
 
 Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) — ele diz o motivo.
 
@@ -24,24 +20,28 @@ Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) 
 
 | Parte | O que faz |
 |---|---|
-| `gerador.html` | Interface + núcleo (DDS DXT5, ZIP, escritor de `.pmg/.pmd`, malha do adesivo). Autocontido. |
-| `tools/core_model.js` | Código-fonte do modelo/acessório; `tools/build_gerador.js` o emenda no HTML. |
-| `tools/patch2.json` | Mapa de projeção do olho do motorista sobre o painel (medido) + ponto de fixação `set_dashbrd`. |
+| `gerador.html` | Interface: caminhão, visual e posição do adesivo, botão de gerar. Núcleo embutido (~50 KB). |
+| `tools/core_model.js` | Código-fonte da malha, do PMG/PMD e do mod; `tools/build_gerador.js` o emenda no HTML. |
+| `tools/build_fixed_interior.ps1` | Alternativa local por PowerShell para montar o mod a partir de um arquivo-base. |
+| `trucks/<id>/truck.json` | Por caminhão: nome do pack, parte do interior, região do adesivo e mapa de projeção (um por interior). Só medidas numéricas; **nenhum arquivo do pack** está no repositório. |
+| `tools/serve.js` | Servidor local mínimo para abrir o gerador; serve só o gerador e os `truck.json`. |
+| `tools/core_pack.js` | Leitura do pack do usuário (HashFS v1): só o índice e os arquivos pedidos, com limites. |
+| `tools/extract_truck.js` · `make_fixed.js` | Uso de desenvolvimento: extrai os interiores do pack para `trucks/<id>/` (ignorados pelo Git) · gera o mod pela linha de comando. |
 | `tools/pmgread.js` / `pmgwrite.js` | Leitor e escritor de `.pmg` v0x15 / `.pmd` v4. |
 | `tools/render.js` | Renderizador de teste da cabine com o adesivo (PNG). |
 | `tools/test_mod.js`, `test_pmgwrite.js` | Testes de ponta a ponta (precisam do pack — ver [`docs/ENGINEERING.md`](docs/ENGINEERING.md)). |
 
-O adesivo é uma malha curva projetada a partir do olho do motorista: parece reto de onde se senta e acompanha a quina
-entre o piso e a frente da faixa sob a tela do painel de instrumentos.
+O adesivo é uma malha curva projetada a partir do olho do motorista para a capa da coluna de direção. O mapa foi medido
+no interior `24_gt` do FH5, usado pelas variantes 2026 Facelift robust, dynamic e progressive.
 
 ## Desenvolvimento
 
 ```powershell
-# regenerar o gerador.html depois de editar tools/core_model.js ou tools/patch2.json
+# regenerar o gerador.html depois de editar tools/core_model.js
 node tools/build_gerador.js
 
-# gerar um .scs pela linha de comando (PNG 1024x256, usuário, largura mm, deslocamento mm, altura %)
-node tools/make_scs.js tools/sticker_b.png dist/Insta_Sticker_usuario.scs usuario 140 0 100
+# gerar um arquivo-base para a alternativa PowerShell (PNG 1024x256, usuário, largura mm, deslocamento mm, altura %)
+node tools/make_scs.js tools/sticker_b.png dist/Insta_Sticker_ArquivoBase_usuario.scs usuario 140 0 100
 ```
 
 Os testes e a renderização leem o interior do FH5 **de dentro do pack do Tonho Nunes**, que **não** faz parte deste
@@ -51,6 +51,7 @@ repositório. Os passos estão em [`docs/ENGINEERING.md`](docs/ENGINEERING.md#co
 
 | Documento | Assunto |
 |---|---|
+| [`docs/NEXT-SITE.md`](docs/NEXT-SITE.md) | Guia para levar o gerador ao site (Next.js/React): dados, núcleo, interface, segurança e testes de aceitação. |
 | [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Arquitetura, fluxo de branches, definição de pronto, versionamento, decisões e dívidas. |
 | [`docs/CLEAN_CODE.md`](docs/CLEAN_CODE.md) | Regras de código, nomes, erros, testes, commits e checklist de revisão. |
 | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Tempos e tamanhos medidos, orçamentos, regras e como medir. |
@@ -68,24 +69,28 @@ repositório. Os passos estão em [`docs/ENGINEERING.md`](docs/ENGINEERING.md#co
 | `feature/*` · `fix/*` | Trabalho novo · correção, a partir da `dev`. |
 
 Não há branch `release`: as versões saem como **tags** no formato `vX.Y.Z+ets2.A.B` (versão do gerador + versão do ETS2 em que foi testado),
-com a *release* correspondente no GitHub. Ainda **não há nenhuma tag**, porque nada foi testado dentro do jogo.
+com a *release* correspondente no GitHub. Ainda **não há nenhuma tag ou release publicada**.
 Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev → main` (e a tag) é feita por [`scripts/promote-to-main.ps1`](scripts/promote-to-main.ps1).
 
 ## Limitações conhecidas
 
-- **Não testado no jogo** (única verificação que falta).
-- Medido no interior `24_slp` (o "2026 Facelift"). Outro modelo de interior muda a posição.
-- Ocupa o encaixe `set_dashbrd` (o mesmo dos enfeites do painel, como caneca e carteira).
+- O usuário confirmou o patch fixo no jogo; a saída direta do HTML ainda precisa ser confirmada no jogo.
+- Medido no interior `24_gt` (2026 Facelift robust/dynamic/progressive). Outros interiores mudam a posição.
+- O mod fixo substitui o interior do caminhão: funciona só com o pack do caminhão correspondente ativo antes dele.
+- Suportados: Volvo FH5 (`24_gt`) e Scania NTG (cabines normal e super). Volvo FH3/FH4 ficam para outra etapa (o pack não traz a cabine).
 - A posição do olho do motorista (câmera) foi estimada; se a real for diferente, o adesivo pode parecer esticado na rampa.
 - Um adesivo por vez: gerar outro substitui o anterior.
 
 ## Roadmap
 
-- Confirmar no jogo e ajustar a posição com base em testes reais.
+- Testar no jogo arquivos gerados com diferentes usuários e opções visuais.
 - Versão para o site (gerador online).
 - Suporte a outros interiores do FH5.
+- Volvo FH3/FH4: exige os arquivos de cabine do jogo; avaliar acessório de loja (sem copiar a cabine).
 
 ## Créditos e avisos
 
 Veja [`CREDITS.md`](CREDITS.md). Este projeto **não inclui nem redistribui** arquivos do *Pack Acessórios dos Volvos FH5*
 nem do jogo; o logotipo do Instagram é desenhado por formas simples, sem usar arquivos da marca.
+
+**Os packs não são replicados nem disponibilizados.** Para gerar ou atualizar o mod do adesivo, a pessoa precisa informar o pack original do caminhão, que ela já tem (obtido do autor). Sem ele não há como gerar nada, então o projeto não entrega os packs a quem não os possui e não substitui a compra ou a obtenção legítima deles. O mod gerado contém uma cópia alterada do interior do pack **de quem o gerou**: é de **uso pessoal** e não deve ser compartilhado nem publicado.

@@ -1,5 +1,5 @@
 // Renderizador simples (CPU) da cabine do FH5 + adesivo. Saída: PNG.
-// Uso: node render.js <pack.scs> <24_slp.pmg> <24_slp.pmd> <sticker.png> <out.png> <view: driver|close|wide> [--nosticker]
+// Uso: node render.js <pack.scs> <24_gt.pmg> <24_gt.pmd> <sticker.png> <out.png> <view: driver|close|wide> [--nosticker]
 const fs = require('fs'), zlib = require('zlib');
 const { loadModel } = require('./pmgread.js');
 const { city64 } = require('./city.js');

@@ -10,13 +10,19 @@ Rights belong to the original author (Tonho Nunes).
 
 ### Dados derivados / Derived data
 
-`tools/patch2.json` contém **apenas medidas numéricas** (posições de pontos onde um raio do olho do motorista toca o painel, e a posição/rotação do ponto de
-fixação `set_dashbrd`), obtidas do interior `24_slp` do pack acima. Não contém modelos, texturas nem outros arquivos do pack.
-**Antes de tornar este repositório público ou publicar no site, confirmar com o autor do pack se essas medidas podem ser distribuídas.**
+`tools/patch2.json` e `trucks/<id>/truck.json` contêm **apenas medidas numéricas** (posições de pontos onde um raio do olho do motorista toca a capa/painel, e as posições/rotações dos locators `steering_w` e `set_dashbrd`), obtidas dos interiores dos packs acima (Volvo FH5 `24_gt`; Scania NTG `model` e `model_super`). Não contêm modelos, texturas nem outros arquivos dos packs.
 
-`tools/patch2.json` contains **only numeric measurements** (positions of points where a ray from the driver's eye meets the dashboard, and the position/rotation of
-the `set_dashbrd` hookup) taken from the `24_slp` interior of the pack above. It contains no models, textures or other files from the pack.
-**Before making this repository public or publishing it on a website, confirm with the pack's author that these measurements may be distributed.**
+**O repositório é público e não contém arquivos dos packs.** O usuário informa o próprio `.scs`. Por cortesia e segurança, vale avisar o autor do pack sobre o uso das medidas.
+
+`tools/patch2.json` and `trucks/<id>/truck.json` contain **only numeric measurements** (positions of points where a ray from the driver's eye meets the cover/dashboard, and the positions/rotations of the `steering_w` and `set_dashbrd` locators) taken from the interiors of the packs above (Volvo FH5 `24_gt`; Scania NTG `model` and `model_super`). They contain no models, textures or other pack files.
+
+**The repository is public and contains no pack files.** Users supply their own `.scs`. As a courtesy and for safety, let the pack author know about the use of the measurements.
+
+### Uso do mod gerado / Use of the generated mod
+
+O gerador só funciona com o pack original, informado por quem o possui; o projeto não replica nem distribui os packs. O mod gerado contém uma cópia alterada do interior do pack **de quem o gerou** e é de uso pessoal: não deve ser compartilhado nem publicado.
+
+The generator only works with the original pack, supplied by whoever owns it; the project neither replicates nor distributes the packs. The generated mod contains a modified copy of the interior of the pack **of whoever generated it** and is for personal use: it must not be shared or published.
 
 ## Euro Truck Simulator 2 (SCS Software)
 

@@ -20,3 +20,11 @@ tools/heightfield.js
 # extrações e arquivos temporários
 *.pmg.tmp
 tmp/
+
+# saída local de build (mods gerados)
+dist/
+
+# interior do caminhão extraído do pack de terceiros (Tonho Nunes): só entra no repositório com autorização do autor
+trucks/*/*.pmg
+trucks/*/*.pmd
+trucks/**/*.scs

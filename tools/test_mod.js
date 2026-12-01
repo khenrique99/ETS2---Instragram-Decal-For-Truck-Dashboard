@@ -1,10 +1,12 @@
-// Teste de ponta a ponta do núcleo do gerador. Uso: node test_mod.js <24_slp.pmg> <24_slp.pmd> <a.pmg> <a.pmd> <saida.scs>
+// Teste de ponta a ponta do núcleo do gerador. Uso: node test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>
 const fs = require('fs');
 const html = fs.readFileSync(require('path').join(__dirname, '..', 'gerador.html'), 'utf8');
 const core = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const m = { exports: {} }; new Function('module', core)(m); const C = m.exports;
 const { loadModel } = require('./pmgread.js');
 const pw = require('./pmgwrite.js');
+const path = require('path');
+const TRUCK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'trucks', 'volvo_fh5', 'truck.json'), 'utf8')), PATCH = TRUCK.interiors[0].patch, BAND = TRUCK.band;   // medição do FH5
 const [intPmg, intPmd, aPmg, aPmd, outScs] = process.argv.slice(2);
 let fails = 0; const ok = (c, msg) => { console.log((c ? '  ✔ ' : '  ✘ ') + msg); if (!c) fails++; };
 const eq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -26,20 +28,20 @@ console.log('1) escritor do HTML reproduz modelo real (a.pmg / a.pmd) — exceto
 }
 
 console.log('2) modelo do adesivo: escrever → ler de volta');
-const mesh = C.buildStickerMesh({ width: 0.14, xoff: 0, yfrac: 1 });
+const mesh = C.buildStickerMesh({ width: 0.14, xoff: 0, yfrac: 1, patch: PATCH, band: BAND });
 const pmgBytes = Buffer.from(C.writePMG({ parts: [{ name: 'insta_tag', pieces: [0] }], pieces: [{ material: 0, verts: mesh.verts, indices: mesh.indices }] }));
-const pmdBytes = Buffer.from(C.writePMD({ materials: ['/vehicle/truck/upgrade/interior_decors/insta_sticker/insta_tag.mat'], pieceCount: 1, partCount: 1 }));
+const pmdBytes = Buffer.from(C.writePMD({ materials: ['/vehicle/truck/upgrade/interior_decors/insta_sticker_wheel/insta_tag.mat'], pieceCount: 1, partCount: 1 }));
 fs.writeFileSync(outScs + '.pmg', pmgBytes); fs.writeFileSync(outScs + '.pmd', pmdBytes);
 const r = loadModel(outScs + '.pmg', outScs + '.pmd');
 ok(r.pieces.length === 1 && r.H.partCount === 1, 'estrutura: 1 peça, 1 parte, ' + r.pieces[0].verts + ' vértices, ' + r.pieces[0].indexCount / 3 + ' triângulos');
-ok(r.materials[0] === '/vehicle/truck/upgrade/interior_decors/insta_sticker/insta_tag.mat', 'material: ' + r.materials[0]);
+ok(r.materials[0] === '/vehicle/truck/upgrade/interior_decors/insta_sticker_wheel/insta_tag.mat', 'material: ' + r.materials[0]);
 let badIdx = 0; for (let t = 0; t < r.pieces[0].indexCount / 3; t++) if (r.tri(r.pieces[0], t).some(v => v >= r.pieces[0].verts)) badIdx++;
 ok(badIdx === 0, 'todos os índices dentro da faixa');
 ok(pmgBytes.length === r.H.piecesOff + 100 + 6 + r.pieces[0].verts * 36 + r.pieces[0].indexCount * 2, 'tamanho do arquivo consistente com os pools (' + pmgBytes.length + ' bytes)');
 
 console.log('3) ponto de fixação → mundo: o adesivo assenta no painel real e, visto do olho, é um retângulo reto');
 {
-  const loc = C.PATCH.locator, R = C.quatMat(loc.quat), P = r.pieces[0], inter = loadModel(intPmg, intPmd);
+  const loc = PATCH.locator, R = C.quatMat(loc.quat), P = r.pieces[0], inter = loadModel(intPmg, intPmd);
   const tris = []; for (const pi of [...Array(20).keys(), ...Array.from({ length: 27 }, (_, i) => 49 + i)]) { const Q = inter.pieces[pi]; if ([44, 37, 41, 48].includes(Q.material)) continue;
     for (let t = 0; t < Q.indexCount / 3; t++) { const ix = inter.tri(Q, t); tris.push(ix.map(k => inter.pos(Q, k))); } }
   const sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -54,7 +56,7 @@ console.log('3) ponto de fixação → mundo: o adesivo assenta no painel real e
   ok(front === 0 && dmin > 0.0005, 'nenhum vértice enterrado: menor folga ' + (dmin * 1000).toFixed(2) + ' mm');
   ok(dmax < 0.0070, 'maior folga ' + (dmax * 1000).toFixed(2) + ' mm (alvo ≈ 2,5 mm; os maiores ficam na quina rampa/faixa, invisíveis a olho nu)');
   // visto do olho: s,t dos vértices devem formar a grade retangular pedida
-  const E = C.PATCH.eye, A0 = C.PATCH.at, sub3 = sub, FW = sub3(A0, E).map(x => x / Math.hypot(...sub3(A0, E))), RT = cross(FW, [0, 1, 0]).map(x => x / Math.hypot(...cross(FW, [0, 1, 0]))), UP = cross(RT, FW), D = C.PATCH.d;
+  const E = PATCH.eye, A0 = PATCH.at, sub3 = sub, FW = sub3(A0, E).map(x => x / Math.hypot(...sub3(A0, E))), RT = cross(FW, [0, 1, 0]).map(x => x / Math.hypot(...cross(FW, [0, 1, 0]))), UP = cross(RT, FW), D = PATCH.d;
   const st = W.map(w => { const d = sub3(w, E), z = dot(d, FW); return [dot(d, RT) * D / z, dot(d, UP) * D / z]; });
   const ss = st.map(v => v[0]), ts = st.map(v => v[1]);
   ok(Math.abs((Math.max(...ss) - Math.min(...ss)) - 0.14) < 0.004, 'largura vista do olho: ' + ((Math.max(...ss) - Math.min(...ss)) * 100).toFixed(2) + ' cm (pedido 14,00)');
@@ -79,7 +81,7 @@ console.log('4) convenção de faces e de UV (as mesmas dos quads reais do paine
 console.log('5) variações de posição/tamanho (os controles do gerador) geram modelos válidos');
 for (const o of [{ width: 0.08, xoff: -0.05, yfrac: 0 }, { width: 0.16, xoff: 0.05, yfrac: 1 }, { width: 0.12, xoff: 0.2, yfrac: 0.3 }, { width: 0.18, xoff: 0, yfrac: 0.5 }]) {
   try {
-    const me = C.buildStickerMesh(o), L = C.stickerLimits(o.width);
+    const me = C.buildStickerMesh({ ...o, patch: PATCH, band: BAND }), L = C.stickerLimits(o.width, BAND);
     const bytes = C.writePMG({ parts: [{ name: 'insta_tag', pieces: [0] }], pieces: [{ material: 0, verts: me.verts, indices: me.indices }] });
     ok(bytes.length > 0 && me.indices.length === me.verts.length / 1 * 0 + me.indices.length, JSON.stringify(o) + ' → centro (' + me.center.map(x => (x * 100).toFixed(1)).join(', ') + ') cm, ' + me.verts.length + ' vértices');
   } catch (e) { console.log('  · ' + JSON.stringify(o) + ' → recusado: ' + e.message); }
@@ -88,7 +90,14 @@ for (const o of [{ width: 0.08, xoff: -0.05, yfrac: 0 }, { width: 0.16, xoff: 0.
 console.log('6) pacote .scs');
 {
   const W = 1024, H = 256, rgba = new Uint8ClampedArray(W * H * 4).fill(200), icon = { rgba: new Uint8ClampedArray(256 * 64 * 4).fill(200), w: 256, h: 64 };
-  const files = C.buildModFiles(rgba, W, H, 'khenrique99', icon, { width: 0.14, xoff: 0, yfrac: 0.5 });
+  const files = C.buildModFiles(rgba, W, H, 'khenrique99', icon, { width: 0.14, xoff: 0, yfrac: 0.5, patch: PATCH, band: BAND });
+  const text = f => Buffer.from(f.data).toString('utf8');
+  const manifestFile = files.find(f => f.name === 'manifest.sii');
+  const hookupFile = files.find(f => f.name.startsWith('def/vehicle/addon_hookups/'));
+  const packageUnit = manifestFile && /mod_package\s*:\s*\.([a-z0-9_]+)/.exec(text(manifestFile));
+  const hookupUnit = hookupFile && /accessory_hookup_int_data\s*:\s*([a-z0-9_]+)\.addon_hookup/.exec(text(hookupFile));
+  ok(!!packageUnit && packageUnit[1].length <= 12, 'manifest unit name fits the game limit (12 characters)');
+  ok(!!hookupUnit && hookupUnit[1].length <= 12, 'hookup unit name fits the game limit (12 characters)');
   fs.writeFileSync(outScs, Buffer.from(C.makeZip(files)));
   console.log('    arquivos:\n      ' + files.map(f => f.name + ' (' + f.data.length + ')').join('\n      '));
   for (const f of files.filter(f => /\.sii$/.test(f.name))) console.log('    ---- ' + f.name + '\n' + Buffer.from(f.data).toString().replace(/^/gm, '      '));
