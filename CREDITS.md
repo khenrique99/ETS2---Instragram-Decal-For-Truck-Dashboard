@@ -10,12 +10,12 @@ Rights belong to the original author (Tonho Nunes).
 
 ### Dados derivados / Derived data
 
-`tools/patch2.json` contém **apenas medidas numéricas** (posições de pontos onde um raio do olho do motorista toca o painel, e a posição/rotação do ponto de
-fixação `set_dashbrd`), obtidas do interior `24_slp` do pack acima. Não contém modelos, texturas nem outros arquivos do pack.
+`tools/patch2.json` contém **apenas medidas numéricas** (posições de pontos onde um raio do olho do motorista toca a capa da coluna de direção, e as posições/rotações dos locators
+`steering_w` e `set_dashbrd`), obtidas do interior `24_gt` do pack acima. Não contém modelos, texturas nem outros arquivos do pack.
 **Antes de tornar este repositório público ou publicar no site, confirmar com o autor do pack se essas medidas podem ser distribuídas.**
 
-`tools/patch2.json` contains **only numeric measurements** (positions of points where a ray from the driver's eye meets the dashboard, and the position/rotation of
-the `set_dashbrd` hookup) taken from the `24_slp` interior of the pack above. It contains no models, textures or other files from the pack.
+`tools/patch2.json` contains **only numeric measurements** (positions of points where a ray from the driver's eye meets the steering-column cover, and the positions/rotations of
+the `steering_w` and `set_dashbrd` locators) taken from the `24_gt` interior of the pack above. It contains no models, textures or other files from the pack.
 **Before making this repository public or publishing it on a website, confirm with the pack's author that these measurements may be distributed.**
 
 ## Euro Truck Simulator 2 (SCS Software)

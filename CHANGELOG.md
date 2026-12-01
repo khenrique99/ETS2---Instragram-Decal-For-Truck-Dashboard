@@ -10,19 +10,20 @@ mudar sem aviso.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/). Versions before 1.0.0 may change without notice.
 
-Ainda **não há versão publicada**: nada foi testado dentro do jogo. / There is **no published version yet**: nothing has been tested inside the game.
+Ainda **não há versão publicada**. O patch fixo foi confirmado pelo usuário no jogo; o fluxo direto pelo HTML foi validado no navegador. / There is **no published version yet**. The user confirmed the fixed patch in-game; direct HTML generation was validated in the browser.
 
 ## [Unreleased]
 
 ### Adicionado / Added
 
-- **Gerador em HTML (offline)**: digite o `@usuario`, escolha fundo, cores e ícone do Instagram, ajuste tamanho e posição e gere o mod `.scs`. Sem servidor, sem rede e sem dependências.
-  / **HTML generator (offline)**: type the `@username`, pick background, colors and Instagram icon, adjust size and position, and generate the `.scs` mod. No server, no network, no dependencies.
+- **Gerador em HTML (offline)**: selecione o pack FH5 local, digite o `@usuario`, ajuste o visual e gere diretamente o mod fixo `.scs`. O pack não é enviado; sem servidor, rede ou dependências.
+  / **HTML generator (offline)**: select the local FH5 pack, enter the `@username`, adjust the design and directly generate the fixed `.scs` mod. The pack is never uploaded; no server, network or dependencies.
 - **Modelo 3D do adesivo** (`.pmg`/`.pmd`) escrito por código, sem Blender; o escritor reproduz um modelo real do pack byte a byte (exceto 3 campos de raio de visibilidade).
   / **3D decal model** (`.pmg`/`.pmd`) written by code, without Blender; the writer reproduces a real pack model byte for byte (except 3 visibility-radius fields).
-- **Malha projetada a partir do olho do motorista**: o adesivo cobre a rampa e a faixa logo abaixo da tela do painel de instrumentos, assentado na superfície real do painel (folga de 2,5 mm).
-  / **Mesh projected from the driver's eye**: the decal covers the ramp and the band just below the instrument cluster screen, seated on the dashboard's real surface (2.5 mm clearance).
-- **Acessório na loja de tuning** no encaixe `set_dashbrd`, com ícone. / **Tuning-shop accessory** on the `set_dashbrd` hookup, with an icon.
+- **Malha projetada a partir do olho do motorista**: o adesivo acompanha a superfície real da capa da coluna de direção (folga de 2,5 mm).
+  / **Mesh projected from the driver's eye**: the decal follows the real surface of the steering-column cover (2.5 mm clearance).
+- **Mod fixo no interior `24_gt`**: integra a malha do adesivo à parte comum do painel; não é comprado na loja nem ocupa `set_dashbrd`.
+  / **Fixed `24_gt` interior mod**: merges the decal mesh into the shared dashboard part; it is not purchased in the shop and does not use `set_dashbrd`.
 - Ferramentas de desenvolvimento: leitor/escritor de modelos, localizador de arquivos no HashFS (CityHash64), renderizador de conferência e testes de ponta a ponta.
   / Developer tools: model reader/writer, HashFS file locator (CityHash64), verification renderer and end-to-end tests.
 - `scripts/promote-to-main.ps1`: promoção `dev → main` com a tag `vX.Y.Z+ets2.A.B`, sem os arquivos locais da `dev`; resolve sozinho o conflito comum nesses arquivos e aborta em qualquer outro. / `scripts/promote-to-main.ps1`: `dev → main` promotion with the `vX.Y.Z+ets2.A.B` tag, without the `dev`-only local files; it auto-resolves the common conflict on those files and aborts on any other.
@@ -31,7 +32,6 @@ Ainda **não há versão publicada**: nada foi testado dentro do jogo. / There i
 
 ### Limitações conhecidas / Known limitations
 
-- **Não testado dentro do jogo.** / **Not tested inside the game.**
-- Medido só no interior `24_slp` ("2026 Facelift"). / Measured only on the `24_slp` interior ("2026 Facelift").
-- Ocupa o encaixe `set_dashbrd`, o mesmo dos enfeites do painel. / Uses the `set_dashbrd` hookup, the same as the dashboard decorations.
+- **O SCS gerado diretamente pelo HTML ainda precisa ser confirmado no jogo.** O patch fixo anterior foi confirmado pelo usuário.
+  / **The SCS generated directly by the HTML still needs in-game confirmation.** The previous fixed patch was confirmed by the user.
 - Posição da câmera do motorista estimada. / Driver camera position is estimated.
