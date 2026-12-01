@@ -81,6 +81,6 @@ const run = fn => { fn(); const a = []; for (let i = 0; i < 15; i++) { const s =
 console.log('buildModFiles (ms, mediana):', run(() => C.buildModFiles(rgba, W, H, 'usuario', icon, { width: 0.14, xoff: 0, yfrac: 1 })).toFixed(1));
 ```
 
-No navegador: DevTools → Performance → clicar em "Gerar mod (.scs)" e ler a duração da tarefa. Testes completos (precisam do pack): `node tools/test_mod.js …`.
+No navegador: DevTools → Performance → selecionar o pack local e clicar em "Gerar mod fixo (.scs)". O gerador lê somente o índice HashFS e os arquivos do interior, não o pack inteiro. Testes de malha: `node tools/test_mod.js …`.
 
 Regra: registrar a máquina, o navegador/Node e o tamanho da entrada junto com cada número.
