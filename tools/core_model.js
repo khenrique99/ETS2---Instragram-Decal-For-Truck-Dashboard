@@ -432,11 +432,16 @@ function mergeFixedPmd(basePmd, newMaterial) {
   writeI32(output, 4, mats + 1); writeI32(output, 12, pieces + 1); writeI32(output, 32, newBlock); writeI32(output, 60, newData);
   return output;
 }
+/* Lê do pack (HashFS) os arquivos-base do interior e monta o mod fixo. Usado pelo gerador.html (pack escolhido pelo usuário). */
 async function buildFixedModFiles(packFile, rgba, w, h, handle, icon, opts = {}) {
-  handle = cleanHandle(handle);
-  if (!handle) throw new Error('Digite um usuário válido.');
   const basePmg = await readHashFsEntry(packFile, FIXED_INTERIOR_PMG);
   const basePmd = await readHashFsEntry(packFile, FIXED_INTERIOR_PMD);
+  return buildFixedModFilesFromBase(basePmg, basePmd, rgba, w, h, handle, icon, opts);
+}
+/* Monta o mod fixo a partir dos bytes do interior (24_gt.pmg/.pmd) — origem do arquivo-base é problema do chamador (pack local, pasta do servidor…). */
+function buildFixedModFilesFromBase(basePmg, basePmd, rgba, w, h, handle, icon, opts = {}) {
+  handle = cleanHandle(handle);
+  if (!handle) throw new Error('Digite um usuário válido.');
   const generated = buildModFiles(rgba, w, h, handle, icon, opts);
   const get = path => {
     const file = generated.find(entry => entry.name === path);
