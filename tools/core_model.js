@@ -1,8 +1,6 @@
 /* ===== modelo 3D do adesivo + arquivos do mod (sem DOM; funciona no navegador e no Node) ===== */
 
-/* Geometria 24_gt no referencial steering_w; o arquivo-base usa set_dashbrd só como entrada do construtor local. */
-const PATCH = /*PATCH_JSON*/null/*END_PATCH_JSON*/;   // projeção do olho (make_patch2.js) + ponto de fixação set_dashbrd
-
+/* A medição (patch) e a região do adesivo (band) vêm do truck.json de cada caminhão; nada de um caminhão específico fica no código. */
 /* ---- tokens do SCS (base 38) ---- */
 const TOKEN_ALPHA = '\0' + '0123456789' + 'abcdefghijklmnopqrstuvwxyz' + '_';
 function scsToken(s) {
@@ -67,8 +65,7 @@ function writePMD({ materials, pieceCount, partCount }) {
 /* Cada ponto amostrado é relativo ao locator real do volante. O arquivo-base passa por set_dashbrd apenas
    para fornecer as coordenadas que o construtor final integra ao interior. */
 const RATIO = 4;                                              // textura 1024x256
-const BAND = { tTop: 0.0155, tBottom: -0.0300, sMax: 0.145 };  // região contínua da peça de plástico (ver make_patch2.js)
-function patchPoint(s, t, P = PATCH) {
+function patchPoint(s, t, P) {
   const fs = Math.min(P.ns - 1.0001, Math.max(0, (s - P.s0) / P.ds)), ft = Math.min(P.nt - 1.0001, Math.max(0, (t - P.t0) / P.dt));
   const i = Math.floor(fs), j = Math.floor(ft), tx = fs - i, ty = ft - j, g = (a, b) => P.pos[b * P.ns + a];
   const local = [0, 1, 2].map(k => (g(i, j)[k] * (1 - tx) + g(i + 1, j)[k] * tx) * (1 - ty) + (g(i, j + 1)[k] * (1 - tx) + g(i + 1, j + 1)[k] * tx) * ty);
@@ -82,12 +79,13 @@ const vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], vdot = (a, b) =>
 const vcross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /* limites permitidos para a largura w: devolve a altura h, o deslocamento lateral máximo e a faixa de t do centro */
-function stickerLimits(w, band = BAND) {
+function stickerLimits(w, band) {
   const h = w / RATIO;
   return { h, xRange: Math.max(0, band.sMax - w / 2), tLo: band.tBottom + h / 2, tHi: band.tTop - h / 2 };
 }
 /* width (m no plano), xoff (m, + = direita), yfrac (0 = embaixo … 1 = em cima) */
-function buildStickerMesh({ width = 0.14, xoff = 0, yfrac = 0.5, patch = PATCH, band = BAND } = {}) {
+function buildStickerMesh({ width = 0.14, xoff = 0, yfrac = 0.5, patch, band } = {}) {
+  if (!patch || !band) throw new Error('Faltam a medição (patch) e a região (band) do caminhão.');
   const lim = stickerLimits(width, band); if (lim.tHi < lim.tLo) throw new Error('adesivo largo demais para a área');
   const cs = Math.max(-lim.xRange, Math.min(lim.xRange, xoff)), ct = lim.tLo + (lim.tHi - lim.tLo) * Math.max(0, Math.min(1, yfrac));
   const R = quatMat(patch.locator.quat), pos = patch.locator.pos, eye = patch.eye, lift = 0.0025, hs = 0.003;
@@ -158,16 +156,6 @@ function buildModFiles(rgba, w, h, handle, icon, opts = {}) {
   ];
 }
 
-const FIXED_INTERIOR_PMG = 'vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_gt.pmg';
-const FIXED_INTERIOR_PMD = 'vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_gt.pmd';
-const CITY_MASK = (1n << 64n) - 1n;
-const CITY_K0 = 0xc3a5c85c97cb3127n, CITY_K1 = 0xb492b66fbe98f273n, CITY_K2 = 0x9ae16a3b2f90404fn;
-const CITY_K3 = 0xc949d7c7509e6557n, CITY_KM = 0x9ddfea08eb382d69n;
-
-function u64add(a, b) { return (a + b) & CITY_MASK; }
-function u64mul(a, b) { return (a * b) & CITY_MASK; }
-function cityRot(v, n) { v &= CITY_MASK; return n === 0 ? v : ((v >> BigInt(n)) | (v << BigInt(64 - n))) & CITY_MASK; }
-function citySmix(v) { return v ^ (v >> 47n); }
 function readU64(bytes, offset) { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getBigUint64(offset, true); }
 function readU32(bytes, offset) { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true); }
 function readI32(bytes, offset) { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getInt32(offset, true); }
@@ -176,105 +164,11 @@ function writeU32(bytes, offset, value) { new DataView(bytes.buffer, bytes.byteO
 function readF32(bytes, offset) { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getFloat32(offset, true); }
 function writeF32(bytes, offset, value) { new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setFloat32(offset, value, true); }
 
-function cityHash16(u, v, mul) {
-  let a = u64mul(u ^ v, mul); a ^= a >> 47n;
-  let b = u64mul(v ^ a, mul); b ^= b >> 47n;
-  return u64mul(b, mul);
-}
-function cityHash0to16(bytes) {
-  const len = bytes.length, L = BigInt(len), dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (len > 8) return cityHash16(dv.getBigUint64(0, true), cityRot(u64add(dv.getBigUint64(len - 8, true), L), len), CITY_KM) ^ dv.getBigUint64(len - 8, true);
-  if (len >= 4) {
-    const a = BigInt(dv.getUint32(0, true)), b = BigInt(dv.getUint32(len - 4, true));
-    return cityHash16(u64add(L, a << 3n), b, CITY_KM);
-  }
-  if (len > 0) {
-    const a = BigInt(bytes[0]), b = BigInt(bytes[len >> 1]), c = BigInt(bytes[len - 1]);
-    const y = a + (b << 8n), z = L + (c << 2n);
-    return u64mul(citySmix(u64mul(y, CITY_K2) ^ u64mul(z, CITY_K3)), CITY_K2);
-  }
-  return CITY_K2;
-}
-function cityHash17to32(bytes) {
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), len = bytes.length, L = BigInt(len);
-  const a = u64mul(dv.getBigUint64(0, true), CITY_K1), b = dv.getBigUint64(8, true);
-  const c = u64mul(dv.getBigUint64(len - 8, true), CITY_K2), d = u64mul(dv.getBigUint64(len - 16, true), CITY_K0);
-  const first = u64add(u64add(cityRot(u64add(a - b, 0n), 43), cityRot(c, 30)), d);
-  const second = u64add(u64add(a, cityRot(b ^ CITY_K3, 20)) - c, L);
-  return cityHash16(first, second, CITY_KM);
-}
-function cityHash33to64(bytes) {
-  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), len = bytes.length, L = BigInt(len);
-  let z = dv.getBigUint64(24, true);
-  let a = u64add(dv.getBigUint64(0, true), u64mul(u64add(L, dv.getBigUint64(len - 16, true)), CITY_K0));
-  let b = cityRot(u64add(a, z), 52), c = cityRot(a, 37);
-  a = u64add(a, dv.getBigUint64(8, true)); c = u64add(c, cityRot(a, 7));
-  a = u64add(a, dv.getBigUint64(16, true));
-  const vf = u64add(a, z), vs = u64add(u64add(b, cityRot(a, 31)), c);
-  a = u64add(dv.getBigUint64(16, true), dv.getBigUint64(len - 32, true));
-  z = dv.getBigUint64(len - 8, true); b = cityRot(u64add(a, z), 52); c = cityRot(a, 37);
-  a = u64add(a, dv.getBigUint64(len - 24, true)); c = u64add(c, cityRot(a, 7));
-  a = u64add(a, dv.getBigUint64(len - 16, true));
-  const wf = u64add(a, z), ws = u64add(u64add(b, cityRot(a, 31)), c);
-  const r = citySmix(u64add(u64mul(u64add(vf, ws), CITY_K2), u64mul(u64add(wf, vs), CITY_K0)));
-  return u64mul(citySmix(u64add(u64mul(r, CITY_K0), vs)), CITY_K2);
-}
-function cityHashPath(path) {
-  const bytes = enc.encode(path);
-  if (bytes.length > 64) throw new Error('Caminho HashFS maior que o suportado pelo gerador.');
-  return bytes.length <= 16 ? cityHash0to16(bytes) : bytes.length <= 32 ? cityHash17to32(bytes) : cityHash33to64(bytes);
-}
 function decodeScsToken(value) {
   const alphabet = '\0' + '0123456789' + 'abcdefghijklmnopqrstuvwxyz' + '_';
   let result = '';
   while (value > 0n) { result += alphabet[Number(value % 38n)]; value /= 38n; }
   return result;
-}
-async function readHashFsEntry(packFile, path) {
-  if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não oferece descompressão HashFS; use o Chrome ou Edge atualizado.');
-  const maxOutput = path.endsWith('.pmg') ? 64 * 1024 * 1024 : 4 * 1024 * 1024;
-  const header = new Uint8Array(await packFile.slice(0, 20).arrayBuffer());
-  if (header.length !== 20) throw new Error('Arquivo do pack FH5 inválido ou incompleto.');
-  const count = readU32(header, 12), tableOffset = readU32(header, 16), tableLength = count * 32;
-  if (!count || count > 100000 || tableOffset + tableLength > packFile.size) throw new Error('Índice HashFS do pack inválido.');
-  const table = new Uint8Array(await packFile.slice(tableOffset, tableOffset + tableLength).arrayBuffer());
-  const wanted = cityHashPath(path), dv = new DataView(table.buffer, table.byteOffset, table.byteLength);
-  for (let i = 0; i < count; i++) {
-    const o = 32 * i;
-    if (dv.getBigUint64(o, true) !== wanted) continue;
-    const offsetBig = dv.getBigUint64(o + 8, true), flags = dv.getUint32(o + 16, true), size = dv.getUint32(o + 28, true);
-    const offset = Number(offsetBig);
-    if (!Number.isSafeInteger(offset) || offset + size > packFile.size) throw new Error('Entrada HashFS fora dos limites do pack.');
-    const bytes = new Uint8Array(await packFile.slice(offset, offset + size).arrayBuffer());
-    if ((flags & 2) === 0) {
-      if (bytes.length > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
-      return bytes;
-    }
-    if (bytes.length < 6) throw new Error('Entrada HashFS compactada truncada: ' + path);
-    try {
-      const rawDeflate = bytes.subarray(2, bytes.length - 4);
-      const reader = new Blob([rawDeflate]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-      const chunks = [];
-      let total = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        total += value.length;
-        if (total > maxOutput) {
-          await reader.cancel();
-          throw new Error('Descompressão excedeu o limite de tamanho para ' + path + '.');
-        }
-        chunks.push(value);
-      }
-      const output = new Uint8Array(total);
-      let cursor = 0;
-      for (const chunk of chunks) { output.set(chunk, cursor); cursor += chunk.length; }
-      return output;
-    } catch (error) {
-      throw new Error('Não foi possível descomprimir ' + path + ' do pack FH5: ' + error.message);
-    }
-  }
-  throw new Error('O arquivo selecionado não contém ' + path + '. Selecione o pack FH5 correto.');
 }
 function rotationMatrix(q) {
   const [w, x, y, z] = q;
@@ -441,18 +335,6 @@ function mergeFixedPmd(basePmd, newMaterial) {
   writeI32(output, 4, mats + 1); writeI32(output, 12, pieces + 1); writeI32(output, 32, newBlock); writeI32(output, 60, newData);
   return output;
 }
-/* Lê do pack (HashFS) os arquivos-base do interior e monta o mod fixo. Usado pelo gerador.html (pack escolhido pelo usuário). */
-async function buildFixedModFiles(packFile, rgba, w, h, handle, icon, opts = {}) {
-  const basePmg = await readHashFsEntry(packFile, FIXED_INTERIOR_PMG);
-  const basePmd = await readHashFsEntry(packFile, FIXED_INTERIOR_PMD);
-  return buildFixedModFilesFromBase(basePmg, basePmd, rgba, w, h, handle, icon, opts);
-}
-/* Monta o mod fixo a partir dos bytes do interior (24_gt.pmg/.pmd) — origem do arquivo-base é problema do chamador (pack local, pasta do servidor…). */
-/* Caminhão fixo do FH5 (24_gt): usa a medição embutida (PATCH/BAND). */
-const FH5_TRUCK = { part: 'part_24', hookup: 'set_dashbrd', label: 'FH5', readme: ['Adesivo fixo no interior 24_gt do FH5. Não é item de loja e não ocupa o encaixe das canecas.', 'Ative este mod depois do Pack Acessorios dos Volvo FH5.'] };
-function buildFixedModFilesFromBase(basePmg, basePmd, rgba, w, h, handle, icon, opts = {}) {
-  return buildTruckModFiles(FH5_TRUCK, [{ pmgPath: FIXED_INTERIOR_PMG, pmdPath: FIXED_INTERIOR_PMD, pmg: basePmg, pmd: basePmd }], rgba, w, h, handle, icon, opts);
-}
 /* truck: { part, hookup, label, readme[], patch?, band? }; interiors: [{ pmgPath, pmdPath, pmg, pmd, patch?, band? }].
    Cada interior pode ter a própria medição (patch/band), pois cabines diferentes têm painéis diferentes; sem ela vale a do caminhão. */
 function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {}) {
@@ -461,7 +343,7 @@ function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {
   if (!interiors.length) throw new Error('Nenhum interior informado.');
   const cache = new Map();   // uma geração por medição distinta (a textura é a mesma em todas)
   const generate = it => {
-    const patch = it.patch || truck.patch || PATCH, band = it.band || truck.band || BAND, key = JSON.stringify([patch.locator, patch.pos.length, patch.pos[0], band]);
+    const patch = it.patch || truck.patch, band = it.band || truck.band, key = JSON.stringify([patch.locator, patch.pos.length, patch.pos[0], band]);
     if (!cache.has(key)) cache.set(key, buildModFiles(rgba, w, h, handle, icon, { ...opts, patch, band }));
     return cache.get(key);
   };

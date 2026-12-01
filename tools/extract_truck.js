@@ -1,16 +1,12 @@
 // Extrai do pack do caminhão (HashFS v1) só os arquivos de interior usados como base do mod, para a pasta do projeto.
 // Uso: node tools/extract_truck.js <pack.scs> <pasta_destino>
-//   Se <pasta_destino>/truck.json existir, extrai cada item de "interiors" como <file>.pmg/<file>.pmd.
-//   Sem truck.json: FH5 (24_gt) → interior.pmg / interior.pmd.
+//   Lê <pasta_destino>/truck.json e extrai cada item de "interiors" como <file>.pmg/<file>.pmd.
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { city64 } = require('./city.js');
 
 const [pack, destDir] = process.argv.slice(2);
 if (!pack || !destDir) throw new Error('Uso: node tools/extract_truck.js <pack.scs> <pasta_destino>');
-const cfgPath = path.join(destDir, 'truck.json');
-const jobs = fs.existsSync(cfgPath)
-  ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')).interiors.flatMap(it => [[it.pmg, it.file + '.pmg'], [it.pmd, it.file + '.pmd']])
-  : [['vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_gt.pmg', 'interior.pmg'], ['vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_gt.pmd', 'interior.pmd']];   // = FIXED_INTERIOR_PMG/PMD
+const jobs = JSON.parse(fs.readFileSync(path.join(destDir, 'truck.json'), 'utf8')).interiors.flatMap(it => [[it.pmg, it.file + '.pmg'], [it.pmd, it.file + '.pmd']]);
 
 const fd = fs.openSync(pack, 'r'), size = fs.fstatSync(fd).size, hdr = Buffer.alloc(20);
 fs.readSync(fd, hdr, 0, 20, 0);

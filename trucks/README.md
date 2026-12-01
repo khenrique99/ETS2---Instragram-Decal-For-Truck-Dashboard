@@ -36,13 +36,17 @@ Ative o `.scs` gerado depois do pack no Gerenciador de Mods (roteiro: [`docs/TES
 
 | Pasta | Pack (Tonho Nunes) | Interiores usados | Parte que recebe o adesivo |
 |---|---|---|---|
-| `volvo_fh5/` | Pack Acessórios dos Volvos FH5 | `24_gt` (→ `interior.pmg/pmd`) | `part_24` (medição embutida no núcleo) |
+| `volvo_fh5/` | Pack Acessórios dos Volvos FH5 | `24_gt` (→ `interior.pmg/pmd`) | `part_24` |
 | `scania_ntg/` | Scania NTG | `model` (cabine normal) e `model_super` (cabine super) | `basic` (cada cabine tem a sua medição) |
 | `volvo_fh3-fh4/` | Pack Acessórios dos Volvos FH3/FH4 | — | **Não suportado:** o pack só tem acessórios; a cabine está nos arquivos do jogo. |
 
 Os packs `.scs` inteiros podem ficar nessas pastas (ficam fora do Git por `trucks/**/*.scs`).
 
-## Pasta com `truck.json` (ex.: `scania_ntg`)
+## Como o gerador usa esta pasta
+
+`trucks/index.json` lista os ids (`["volvo_fh5","scania_ntg"]`); o `gerador.html` busca `index.json`, o `truck.json` e os `.pmg/.pmd` de cada caminhão do mesmo servidor (`node tools/serve.js`). O `serve.js` só entrega essa lista; os packs `.scs` nunca saem dele. Caminhão novo = pasta nova + id no `index.json`.
+
+## Preencher uma pasta (ex.: `scania_ntg`)
 
 ```powershell
 node tools/extract_truck.js trucks/scania_ntg/Scania_NTG_Tonho_Nunes.scs trucks/scania_ntg   # gera model.pmg/pmd e model_super.pmg/pmd
