@@ -5,7 +5,7 @@ let html = fs.readFileSync(htmlPath, 'utf8');
 const patch = fs.readFileSync(path.join(__dirname, 'patch2.json'), 'utf8').trim();
 let model = fs.readFileSync(path.join(__dirname, 'core_model.js'), 'utf8').replace('/*PATCH_JSON*/null/*END_PATCH_JSON*/', patch);
 const B = '/*MODEL_BEGIN*/', E = '/*MODEL_END*/';
-const EXPORTS = "if (typeof module !== 'undefined') module.exports = { crc32, mipChain, encodeDXT5, makeDDS, makeTobj, makeZip, cleanHandle, buildModFiles, buildStickerMesh, stickerLimits, writePMG, writePMD, scsToken, patchPoint, quatMat, PATCH, BAND, RATIO };";
+const EXPORTS = "if (typeof module !== 'undefined') module.exports = { crc32, mipChain, encodeDXT5, makeDDS, makeTobj, makeZip, cleanHandle, buildModFiles, buildFixedModFiles, readHashFsEntry, mergeFixedPmg, mergeFixedPmd, cityHashPath, buildStickerMesh, stickerLimits, writePMG, writePMD, scsToken, patchPoint, quatMat, PATCH, BAND, RATIO };";
 
 if (html.includes(B)) {
   html = html.slice(0, html.indexOf(B) + B.length) + '\n' + model + '\n' + html.slice(html.indexOf(E));

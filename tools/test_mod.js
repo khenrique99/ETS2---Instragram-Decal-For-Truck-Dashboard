@@ -1,4 +1,4 @@
-// Teste de ponta a ponta do núcleo do gerador. Uso: node test_mod.js <24_slp.pmg> <24_slp.pmd> <a.pmg> <a.pmd> <saida.scs>
+// Teste de ponta a ponta do núcleo do gerador. Uso: node test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>
 const fs = require('fs');
 const html = fs.readFileSync(require('path').join(__dirname, '..', 'gerador.html'), 'utf8');
 const core = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
@@ -28,11 +28,11 @@ console.log('1) escritor do HTML reproduz modelo real (a.pmg / a.pmd) — exceto
 console.log('2) modelo do adesivo: escrever → ler de volta');
 const mesh = C.buildStickerMesh({ width: 0.14, xoff: 0, yfrac: 1 });
 const pmgBytes = Buffer.from(C.writePMG({ parts: [{ name: 'insta_tag', pieces: [0] }], pieces: [{ material: 0, verts: mesh.verts, indices: mesh.indices }] }));
-const pmdBytes = Buffer.from(C.writePMD({ materials: ['/vehicle/truck/upgrade/interior_decors/insta_sticker/insta_tag.mat'], pieceCount: 1, partCount: 1 }));
+const pmdBytes = Buffer.from(C.writePMD({ materials: ['/vehicle/truck/upgrade/interior_decors/insta_sticker_wheel/insta_tag.mat'], pieceCount: 1, partCount: 1 }));
 fs.writeFileSync(outScs + '.pmg', pmgBytes); fs.writeFileSync(outScs + '.pmd', pmdBytes);
 const r = loadModel(outScs + '.pmg', outScs + '.pmd');
 ok(r.pieces.length === 1 && r.H.partCount === 1, 'estrutura: 1 peça, 1 parte, ' + r.pieces[0].verts + ' vértices, ' + r.pieces[0].indexCount / 3 + ' triângulos');
-ok(r.materials[0] === '/vehicle/truck/upgrade/interior_decors/insta_sticker/insta_tag.mat', 'material: ' + r.materials[0]);
+ok(r.materials[0] === '/vehicle/truck/upgrade/interior_decors/insta_sticker_wheel/insta_tag.mat', 'material: ' + r.materials[0]);
 let badIdx = 0; for (let t = 0; t < r.pieces[0].indexCount / 3; t++) if (r.tri(r.pieces[0], t).some(v => v >= r.pieces[0].verts)) badIdx++;
 ok(badIdx === 0, 'todos os índices dentro da faixa');
 ok(pmgBytes.length === r.H.piecesOff + 100 + 6 + r.pieces[0].verts * 36 + r.pieces[0].indexCount * 2, 'tamanho do arquivo consistente com os pools (' + pmgBytes.length + ' bytes)');
@@ -89,6 +89,13 @@ console.log('6) pacote .scs');
 {
   const W = 1024, H = 256, rgba = new Uint8ClampedArray(W * H * 4).fill(200), icon = { rgba: new Uint8ClampedArray(256 * 64 * 4).fill(200), w: 256, h: 64 };
   const files = C.buildModFiles(rgba, W, H, 'khenrique99', icon, { width: 0.14, xoff: 0, yfrac: 0.5 });
+  const text = f => Buffer.from(f.data).toString('utf8');
+  const manifestFile = files.find(f => f.name === 'manifest.sii');
+  const hookupFile = files.find(f => f.name.startsWith('def/vehicle/addon_hookups/'));
+  const packageUnit = manifestFile && /mod_package\s*:\s*\.([a-z0-9_]+)/.exec(text(manifestFile));
+  const hookupUnit = hookupFile && /accessory_hookup_int_data\s*:\s*([a-z0-9_]+)\.addon_hookup/.exec(text(hookupFile));
+  ok(!!packageUnit && packageUnit[1].length <= 12, 'manifest unit name fits the game limit (12 characters)');
+  ok(!!hookupUnit && hookupUnit[1].length <= 12, 'hookup unit name fits the game limit (12 characters)');
   fs.writeFileSync(outScs, Buffer.from(C.makeZip(files)));
   console.log('    arquivos:\n      ' + files.map(f => f.name + ' (' + f.data.length + ')').join('\n      '));
   for (const f of files.filter(f => /\.sii$/.test(f.name))) console.log('    ---- ' + f.name + '\n' + Buffer.from(f.data).toString().replace(/^/gm, '      '));
