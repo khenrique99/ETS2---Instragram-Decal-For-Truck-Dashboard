@@ -1,12 +1,12 @@
 // Servidor local mínimo para abrir o gerador (o navegador não lê trucks/ via file://). Sem dependências.
 // Uso: node tools/serve.js [porta]   →   http://localhost:8080/gerador.html
-// Serve SOMENTE o gerador e os arquivos de trucks/ que ele precisa (index.json, truck.json, .pmg, .pmd). Os packs .scs e o resto do projeto não saem daqui.
+// Serve SOMENTE o gerador e os dados de medição (trucks/index.json e trucks/<id>/truck.json). O pack do caminhão é escolhido pelo usuário no navegador.
 const http = require('http'), fs = require('fs'), path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.argv[2]) || 8080;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.pmg': 'application/octet-stream', '.pmd': 'application/octet-stream' };
-const ALLOWED = [/^\/gerador\.html$/, /^\/trucks\/index\.json$/, /^\/trucks\/[a-z0-9_-]+\/truck\.json$/, /^\/trucks\/[a-z0-9_-]+\/[a-z0-9_-]+\.(pmg|pmd)$/];
+const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json' };
+const ALLOWED = [/^\/gerador\.html$/, /^\/trucks\/index\.json$/, /^\/trucks\/[a-z0-9_-]+\/truck\.json$/];
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
