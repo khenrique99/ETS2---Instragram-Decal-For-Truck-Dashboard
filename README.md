@@ -92,3 +92,5 @@ Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev →
 
 Veja [`CREDITS.md`](CREDITS.md). Este projeto **não inclui nem redistribui** arquivos do *Pack Acessórios dos Volvos FH5*
 nem do jogo; o logotipo do Instagram é desenhado por formas simples, sem usar arquivos da marca.
+
+**Os packs não são replicados nem disponibilizados.** Para gerar ou atualizar o mod do adesivo, a pessoa precisa informar o pack original do caminhão, que ela já tem (obtido do autor). Sem ele não há como gerar nada, então o projeto não entrega os packs a quem não os possui e não substitui a compra ou a obtenção legítima deles. O mod gerado contém uma cópia alterada do interior do pack **de quem o gerou**: é de **uso pessoal** e não deve ser compartilhado nem publicado.

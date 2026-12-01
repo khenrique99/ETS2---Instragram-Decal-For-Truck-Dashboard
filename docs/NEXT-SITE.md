@@ -26,7 +26,7 @@ Caminhões suportados: **Volvo FH5** (testado no jogo) e **Scania NTG** (cabines
 1. **Nada do pack no repositório nem no site.** Nem `.scs`, nem `*.pmg`/`*.pmd` extraídos (o `.gitignore` bloqueia). O repositório é **público**. Só medidas numéricas (`truck.json`) entram.
 2. **Nada do usuário sai da página.** Sem upload, sem analytics que enviem o `@usuario` ou o arquivo, sem recursos externos (fontes, scripts, imagens remotas).
 3. **O mod só funciona com o pack do caminhão ativo antes dele.** O site precisa dizer isso, por caminhão.
-4. **Não afirmar que o Scania NTG funciona no jogo** até haver teste registrado. Mensagem sugerida: "experimental — ainda não testado no jogo".
+   O site também deve dizer, de forma visível ao lado do botão Gerar, que o projeto **não replica nem distribui** os packs (é preciso informar o pack original para gerar ou atualizar o mod) e que o arquivo gerado é de **uso pessoal**: contém uma cópia alterada do interior do pack de quem o gerou e **não deve ser compartilhado nem publicado**. Texto de referência: o parágrafo "Uso pessoal" do `gerador.html`.4. **Não afirmar que o Scania NTG funciona no jogo** até haver teste registrado. Mensagem sugerida: "experimental — ainda não testado no jogo".
 5. **Sanitização do `@usuario`** é feita pelo núcleo (`cleanHandle`); exibir sempre via React (texto), nunca `dangerouslySetInnerHTML`.
 6. **Créditos** ao Tonho Nunes (autor dos packs) visíveis no site (ver [`../CREDITS.md`](../CREDITS.md)).
 

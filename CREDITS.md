@@ -18,6 +18,12 @@ Rights belong to the original author (Tonho Nunes).
 
 **The repository is public and contains no pack files.** Users supply their own `.scs`. As a courtesy and for safety, let the pack author know about the use of the measurements.
 
+### Uso do mod gerado / Use of the generated mod
+
+O gerador só funciona com o pack original, informado por quem o possui; o projeto não replica nem distribui os packs. O mod gerado contém uma cópia alterada do interior do pack **de quem o gerou** e é de uso pessoal: não deve ser compartilhado nem publicado.
+
+The generator only works with the original pack, supplied by whoever owns it; the project neither replicates nor distributes the packs. The generated mod contains a modified copy of the interior of the pack **of whoever generated it** and is for personal use: it must not be shared or published.
+
 ## Euro Truck Simulator 2 (SCS Software)
 
 Este projeto é de fãs e não é afiliado nem endossado pela SCS Software. "Euro Truck Simulator" é marca da SCS Software.
