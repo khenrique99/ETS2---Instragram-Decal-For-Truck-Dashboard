@@ -1,9 +1,13 @@
-// Emenda tools/core_model.js dentro do núcleo de ../gerador.html. Idempotente (usa marcadores).
+// Emenda tools/core_base.js (DDS, ZIP, cleanHandle) e tools/core_model.js (malha, PMG/PMD, mod) dentro do núcleo de ../gerador.html. Idempotente (usa marcadores).
 const fs = require('fs'), path = require('path');
 const htmlPath = path.join(__dirname, '..', 'gerador.html');
 let html = fs.readFileSync(htmlPath, 'utf8');
 let model = fs.readFileSync(path.join(__dirname, 'core_model.js'), 'utf8');
 const B = '/*MODEL_BEGIN*/', E = '/*MODEL_END*/';
+const BB = '/*BASE_BEGIN*/', BE = '/*BASE_END*/';
+const base = fs.readFileSync(path.join(__dirname, 'core_base.js'), 'utf8');
+if (!html.includes(BB)) throw new Error('marcadores BASE_BEGIN/BASE_END ausentes no gerador.html');
+html = html.slice(0, html.indexOf(BB) + BB.length) + '\n' + base + html.slice(html.indexOf(BE));
 const EXPORTS = "if (typeof module !== 'undefined') module.exports = { crc32, mipChain, encodeDXT5, makeDDS, makeTobj, makeZip, cleanHandle, buildModFiles, buildTruckModFiles, mergeFixedPmg, mergeFixedPmd, buildStickerMesh, stickerLimits, writePMG, writePMD, scsToken, patchPoint, quatMat, RATIO };";
 
 if (html.includes(B)) {

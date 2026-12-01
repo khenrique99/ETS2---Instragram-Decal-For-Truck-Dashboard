@@ -353,7 +353,7 @@ function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {
     return file.data;
   };
   const target = { part: truck.part, hookup: truck.hookup };
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "0.1"',
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "0.3"',
     '	display_name: "Insta Sticker ' + truck.label + ' (fixo) - @' + handle + '"', '	author: "Insta Sticker Generator"',
     '	description_file: "readme.txt"', '	mp_mod_optional: true', '}', '}']);
   const files = [
