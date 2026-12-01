@@ -8,7 +8,7 @@ Complementa o [`README.md`](../README.md) (uso).
 1. **Verdade de campo antes de suposição.** Todo formato binário (PMG, PMD, tobj, DDS) foi conferido contra arquivos reais do pack,
    e a geometria foi medida no modelo, não estimada. Ao tocar em qualquer um deles, a mudança só entra se o teste contra o arquivo real continuar passando.
 2. **Núcleo puro, interface fina.** A lógica (geometria, escritores, ZIP) não depende de DOM e roda igual no navegador e no Node; é isso que permite testar.
-3. **Sem recursos externos.** O `gerador.html` não tem dependências nem chama outro servidor; só lê os dados do caminhão do próprio servidor (`trucks/`). Isso é um requisito, não um acaso (ver [`SECURITY.md`](../SECURITY.md)).
+3. **Sem recursos externos.** O `gerador.html` não tem dependências nem chama outro servidor; só lê as medidas do caminhão do próprio servidor e o pack que o **usuário** escolhe (lido localmente, nunca enviado). Isso é um requisito, não um acaso (ver [`SECURITY.md`](../SECURITY.md)).
 4. **Gerado ≠ fonte.** O núcleo no HTML é gerado; a fonte é `tools/core_model.js`. Nunca editar o bloco entre `/*MODEL_BEGIN*/` e `/*MODEL_END*/` à mão.
 5. **Dizer o que não foi verificado.** O que só o jogo confirma é registrado como risco, não como fato.
 
@@ -16,14 +16,14 @@ Complementa o [`README.md`](../README.md) (uso).
 
 ```
 tools/core_model.js ─┐
-trucks/<id>/truck.json ┬─► (buscado ao escolher o caminhão) ─► gerador.html ─► mod fixo .scs
-trucks/<id>/*.pmg|pmd ──┘            (interiores extraídos do pack; fora do Git)
+trucks/<id>/truck.json (medidas) ┬─► gerador.html ─► mod fixo .scs
+pack .scs do usuário (só os interiores) ┘
 ```
 
 | Camada | Arquivos | Regra |
 |---|---|---|
-| Núcleo (sem DOM) | `core_model.js`, trecho `<script id="core">` do HTML | Imagem, malha, escrita PMG/PMD e integração do adesivo ao interior. |
-| Interface | `<script>` final do `gerador.html` | Lista os caminhões, lê controles, busca os dados do caminhão, chama o núcleo e salva o SCS final. |
+| Núcleo (sem DOM) | `core_base.js`, `core_pack.js`, `core_model.js` (montados no `<script id="core">` do HTML) | Imagem/DDS/ZIP, leitura do pack (HashFS), malha, escrita PMG/PMD e integração do adesivo ao interior. |
+| Interface | `<script>` final do `gerador.html` | Lista os caminhões, lê controles e o pack escolhido, chama o núcleo e salva o SCS final. |
 | Ferramentas de desenvolvimento | `tools/*.js` | Podem usar `fs` e ler o pack; **não** vão para o navegador. |
 | Montagem alternativa | `tools/build_fixed_interior.ps1` | Fluxo por PowerShell; o painel HTML faz a integração final diretamente. |
 | Dados medidos | `trucks/<id>/truck.json` | Pontos no referencial `steering_w` (um mapa por interior), parte alvo e região do adesivo; gerado por `make_patch2.js` + `measure.json`, não editar à mão. |
@@ -55,7 +55,7 @@ Uma mudança está pronta quando:
 
 - [ ] `node tools/build_gerador.js` foi rodado se `core_model.js` ou o núcleo mudaram.
 - [ ] `node tools/test_pmgwrite.js` e `node tools/test_mod.js` terminam sem falhas (comandos em [Como rodar os testes](#como-rodar-os-testes)).
-- [ ] Pelo `node tools/serve.js`, o HTML abre sem erros, lista os caminhões e **Gerar mod** produz um SCS com os interiores integrados e sem definição de acessório.
+- [ ] Pelo `node tools/serve.js`, o HTML abre sem erros, lista os caminhões, reconhece o pack escolhido (e recusa arquivo errado) e **Gerar mod** produz um SCS com os interiores integrados e sem definição de acessório.
 - [ ] Se a geometria ou a posição mudou: render de conferência (`tools/render.js`) revisado visualmente.
 - [ ] Docs atualizados (`README.md` se mudou o uso; `docs/` se mudou um fato técnico).
 - [ ] Sem arquivos de terceiros, fotos pessoais ou segredos no commit (`git status` revisado).

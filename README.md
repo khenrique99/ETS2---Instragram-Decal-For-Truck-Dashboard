@@ -1,18 +1,18 @@
 # ETS2 – Instagram Decal for Truck Dashboard
 
-Gerador de **adesivo do Instagram (`@usuario`) fixo na coluna do volante do Volvo FH5** no Euro Truck Simulator 2.
-Escolha o caminhão, digite o usuário, ajuste o visual e gere o mod fixo final. Os dados de cada caminhão ficam na pasta [`trucks/`](trucks/README.md).
+Gerador de **adesivo do Instagram (`@usuario`) fixo na coluna do volante** no Euro Truck Simulator 2 (Volvo FH5 e Scania NTG).
+Você informa o arquivo `.scs` do pack do caminhão que **já tem**, ajusta o adesivo e gera o mod. O gerador não inclui nem envia nenhum arquivo do pack.
 
 > **Status:** o patch fixo do Volvo FH5 foi confirmado no jogo. A geração direta pelo HTML foi testada no navegador para FH5 e Scania NTG. **O Scania NTG (cabines normal e super) ainda não foi testado no jogo.**
 
 ## Como usar
 
 1. Rode `node tools/serve.js` e abra <http://localhost:8080/gerador.html> no Chrome ou Edge (o navegador não lê `trucks/` por `file://`).
-2. Escolha o caminhão, digite o usuário e ajuste o visual.
+2. Escolha o caminhão e selecione o arquivo `.scs` do pack dele (o gerador reconhece o pack e confere se é o do caminhão escolhido). Digite o usuário e ajuste o visual.
 3. Clique em **Gerar mod (.scs)**. Na janela de salvamento, escolha `Documentos\Euro Truck Simulator 2\mod`.
 4. No Gerenciador de Mods, ative o pack do caminhão e, depois, `Insta_Sticker_Fixo_<caminhao>_<usuario>.scs`. Desative versões antigas do adesivo.
 
-Nada do usuário é enviado: a página só lê os arquivos do próprio servidor. O mod final integra o adesivo ao interior: não é comprado na loja e não ocupa o encaixe das canecas.
+O pack é lido **só no seu navegador** (apenas os arquivos do interior) e nada é enviado. O mod gerado contém uma cópia alterada do interior do seu pack e fica só no seu computador: não é comprado na loja e não ocupa o encaixe das canecas.
 
 Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) — ele diz o motivo.
 
@@ -23,9 +23,10 @@ Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) 
 | `gerador.html` | Interface: caminhão, visual e posição do adesivo, botão de gerar. Núcleo embutido (~50 KB). |
 | `tools/core_model.js` | Código-fonte da malha, do PMG/PMD e do mod; `tools/build_gerador.js` o emenda no HTML. |
 | `tools/build_fixed_interior.ps1` | Alternativa local por PowerShell para montar o mod a partir de um arquivo-base. |
-| `trucks/<id>/truck.json` | Por caminhão: parte do interior, região do adesivo e mapa de projeção (um por interior). Interiores `.pmg/.pmd` ficam fora do Git. |
-| `tools/serve.js` | Servidor local mínimo para abrir o gerador; serve só o gerador e os arquivos de `trucks/` necessários. |
-| `tools/extract_truck.js` · `make_fixed.js` | Extrai os interiores do pack para `trucks/<id>/` · gera o mod pela linha de comando. |
+| `trucks/<id>/truck.json` | Por caminhão: nome do pack, parte do interior, região do adesivo e mapa de projeção (um por interior). Só medidas numéricas; **nenhum arquivo do pack** está no repositório. |
+| `tools/serve.js` | Servidor local mínimo para abrir o gerador; serve só o gerador e os `truck.json`. |
+| `tools/core_pack.js` | Leitura do pack do usuário (HashFS v1): só o índice e os arquivos pedidos, com limites. |
+| `tools/extract_truck.js` · `make_fixed.js` | Uso de desenvolvimento: extrai os interiores do pack para `trucks/<id>/` (ignorados pelo Git) · gera o mod pela linha de comando. |
 | `tools/pmgread.js` / `pmgwrite.js` | Leitor e escritor de `.pmg` v0x15 / `.pmd` v4. |
 | `tools/render.js` | Renderizador de teste da cabine com o adesivo (PNG). |
 | `tools/test_mod.js`, `test_pmgwrite.js` | Testes de ponta a ponta (precisam do pack — ver [`docs/ENGINEERING.md`](docs/ENGINEERING.md)). |

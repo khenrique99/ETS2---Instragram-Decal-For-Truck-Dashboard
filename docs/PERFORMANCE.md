@@ -23,7 +23,7 @@ Uso de memória no núcleo: ≈ 7 MB de heap.
 
 | Item | Tamanho | Observação |
 |---|---|---|
-| `gerador.html` | ≈ 53 KB | Só núcleo e interface. As medições ficam em `trucks/<id>/truck.json` (≈ 110–140 KB) e os interiores em `trucks/<id>/*.pmg|pmd` (4–6 MB cada), buscados ao gerar. |
+| `gerador.html` | ≈ 62 KB | Núcleo (inclui a leitura do pack) e interface. As medidas ficam em `trucks/<id>/truck.json` (≈ 110–140 KB), buscadas ao abrir. |
 | `.scs` gerado | ≈ 387 KB | 350 KB é a textura 1024×256 com 11 mipmaps. |
 | Modelo (`.pmg`) | ≈ 11,7 KB | 247 vértices, 432 triângulos (largura 14 cm). |
 
@@ -81,6 +81,6 @@ const run = fn => { fn(); const a = []; for (let i = 0; i < 15; i++) { const s =
 console.log('buildModFiles (ms, mediana):', run(() => C.buildModFiles(rgba, W, H, 'usuario', icon, { width: 0.14, xoff: 0, yfrac: 1 })).toFixed(1));
 ```
 
-No navegador (via `node tools/serve.js`): DevTools → Performance → escolher o caminhão e clicar em "Gerar mod (.scs)". Medido: ≈ 0,2 s por geração (FH5 e NTG), incluindo a leitura dos interiores locais. Testes de malha: `node tools/test_mod.js …`.
+No navegador (via `node tools/serve.js`): DevTools → Performance → escolher o caminhão, selecionar o pack e clicar em "Gerar mod (.scs)". Medido com packs reais de 436–743 MB: ≈ 0,2 s (FH5) e ≈ 0,3 s (NTG) por geração, incluindo a leitura dos interiores (≈ 70–80 ms); o pack não é carregado inteiro. Testes de malha: `node tools/test_mod.js …`.
 
 Regra: registrar a máquina, o navegador/Node e o tamanho da entrada junto com cada número.

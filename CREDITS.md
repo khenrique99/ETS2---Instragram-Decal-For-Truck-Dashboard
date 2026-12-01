@@ -10,13 +10,13 @@ Rights belong to the original author (Tonho Nunes).
 
 ### Dados derivados / Derived data
 
-`tools/patch2.json` contém **apenas medidas numéricas** (posições de pontos onde um raio do olho do motorista toca a capa da coluna de direção, e as posições/rotações dos locators
-`steering_w` e `set_dashbrd`), obtidas do interior `24_gt` do pack acima. Não contém modelos, texturas nem outros arquivos do pack.
-**Antes de tornar este repositório público ou publicar no site, confirmar com o autor do pack se essas medidas podem ser distribuídas.**
+`tools/patch2.json` e `trucks/<id>/truck.json` contêm **apenas medidas numéricas** (posições de pontos onde um raio do olho do motorista toca a capa/painel, e as posições/rotações dos locators `steering_w` e `set_dashbrd`), obtidas dos interiores dos packs acima (Volvo FH5 `24_gt`; Scania NTG `model` e `model_super`). Não contêm modelos, texturas nem outros arquivos dos packs.
 
-`tools/patch2.json` contains **only numeric measurements** (positions of points where a ray from the driver's eye meets the steering-column cover, and the positions/rotations of
-the `steering_w` and `set_dashbrd` locators) taken from the `24_gt` interior of the pack above. It contains no models, textures or other files from the pack.
-**Before making this repository public or publishing it on a website, confirm with the pack's author that these measurements may be distributed.**
+**O repositório é público e não contém arquivos dos packs.** O usuário informa o próprio `.scs`. Por cortesia e segurança, vale avisar o autor do pack sobre o uso das medidas.
+
+`tools/patch2.json` and `trucks/<id>/truck.json` contain **only numeric measurements** (positions of points where a ray from the driver's eye meets the cover/dashboard, and the positions/rotations of the `steering_w` and `set_dashbrd` locators) taken from the interiors of the packs above (Volvo FH5 `24_gt`; Scania NTG `model` and `model_super`). They contain no models, textures or other pack files.
+
+**The repository is public and contains no pack files.** Users supply their own `.scs`. As a courtesy and for safety, let the pack author know about the use of the measurements.
 
 ## Euro Truck Simulator 2 (SCS Software)
 

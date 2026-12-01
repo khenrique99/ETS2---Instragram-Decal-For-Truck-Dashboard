@@ -18,8 +18,8 @@ Pré-lançamento **0.3.0-beta** (ETS2 1.62): o patch fixo do FH5 foi confirmado 
 
 ### Adicionado / Added
 
-- **Gerador em HTML**: escolha o caminhão, digite o `@usuario`, ajuste o visual e gere o mod fixo `.scs`. Os dados dos caminhões ficam em `trucks/` e são lidos do próprio servidor (`node tools/serve.js`); o usuário não envia nada nem precisa ter o pack.
-  / **HTML generator**: pick the truck, enter the `@username`, adjust the design and generate the fixed `.scs` mod. Truck data lives in `trucks/` and is read from the same server (`node tools/serve.js`); the user uploads nothing and does not need the pack.
+- **Gerador em HTML**: escolha o caminhão, informe o `.scs` do pack dele, digite o `@usuario`, ajuste o visual e gere o mod fixo `.scs`. O pack é lido só no navegador (apenas os interiores) e nada é enviado; o repositório não contém arquivos de pack.
+  / **HTML generator**: pick the truck, supply its pack `.scs`, enter the `@username`, adjust the design and generate the fixed `.scs` mod. The pack is read in the browser only (just the interiors) and nothing is uploaded; the repository holds no pack files.
 - **Modelo 3D do adesivo** (`.pmg`/`.pmd`) escrito por código, sem Blender; o escritor reproduz um modelo real do pack byte a byte (exceto 3 campos de raio de visibilidade).
   / **3D decal model** (`.pmg`/`.pmd`) written by code, without Blender; the writer reproduces a real pack model byte for byte (except 3 visibility-radius fields).
 - **Malha projetada a partir do olho do motorista**: o adesivo acompanha a superfície real da capa da coluna de direção (folga de 2,5 mm).
@@ -28,9 +28,9 @@ Pré-lançamento **0.3.0-beta** (ETS2 1.62): o patch fixo do FH5 foi confirmado 
   / **Fixed `24_gt` interior mod**: merges the decal mesh into the shared dashboard part; it is not purchased in the shop and does not use `set_dashbrd`.
 - **Scania NTG (cabines normal e super)**: `trucks/scania_ntg/truck.json` com medição própria por interior; o adesivo entra na parte `basic` (peça inserida no meio da tabela de peças). **Ainda não testado no jogo.**
   / **Scania NTG (normal and super cabs)**: `trucks/scania_ntg/truck.json` with per-interior measurement; the decal goes into the `basic` part (piece inserted mid-table). **Not yet tested in-game.**
-- Interiores-base lidos da pasta `trucks/` (`tools/extract_truck.js`, `tools/make_fixed.js`), sem o pack do usuário. / Base interiors read from `trucks/` folder, no user pack needed.
+- Leitura do pack do usuário (`tools/core_pack.js`): valida cabeçalho `SCS#`/CITY e o índice, lê só os interiores, descompressão limitada; reconhece qual pack é e recusa o arquivo errado. / User pack reading (`tools/core_pack.js`): validates the `SCS#`/CITY header and index, reads only the interiors, bounded decompression; detects which pack it is and rejects the wrong file.
 - `patch2.json` com 5 casas decimais (227 KB → 109 KB). / `patch2.json` at 5 decimals (227 KB → 109 KB).
-- `gerador.html` de 284 KB para ≈ 53 KB: medições e interiores saem do HTML e passam a vir de `trucks/`; removida a leitura do pack pelo navegador (HashFS). / `gerador.html` from 284 KB to ≈ 53 KB: measurements and interiors moved to `trucks/`; browser-side pack (HashFS) reading removed.
+- `gerador.html` de 284 KB para ≈ 62 KB: as medidas saem do HTML e vêm de `trucks/<id>/truck.json`. / `gerador.html` from 284 KB to ≈ 62 KB: measurements moved to `trucks/<id>/truck.json`.
 - `tools/core_base.js` (DDS, ZIP, `cleanHandle`) separado do `gerador.html`: o núcleo passa a ter duas fontes (`core_base.js` + `core_model.js`), montadas por `build_gerador.js`. / `tools/core_base.js` (DDS, ZIP, `cleanHandle`) split out of `gerador.html`: the core now has two sources (`core_base.js` + `core_model.js`) assembled by `build_gerador.js`.
 - `tools/build_core_esm.js` (núcleo como módulo ES para o site) e `docs/NEXT-SITE.md` (guia para o site em Next.js). / `tools/build_core_esm.js` (core as an ES module for the website) and `docs/NEXT-SITE.md` (Next.js website guide).
 - `package_version` do mod fixo: `0.3`. / Fixed mod `package_version`: `0.3`.

@@ -1,8 +1,8 @@
 # CLAUDE.md — ETS2 Instagram Decal for Truck Dashboard
 
 Gerador **offline, em HTML**, que monta um mod (`.scs`) para Euro Truck Simulator 2 com um **adesivo do Instagram (`@usuario`)
-fixo na coluna do volante do Volvo FH5** do *Pack Acessórios dos Volvos FH5* (Tonho Nunes): textura, modelo 3D (`.pmg/.pmd` escritos por código)
-integrado ao interior do pack (mod fixo: não é item de loja nem ocupa `set_dashbrd`). Caminhões: Volvo FH5 e Scania NTG, cada um com `truck.json` + interiores em `trucks/<id>/`. Sem conta, sem rede externa; nada do usuário sai da página.
+fixo na coluna do volante** (Volvo FH5 e Scania NTG) dos packs do Tonho Nunes: textura, modelo 3D (`.pmg/.pmd` escritos por código)
+integrado ao interior do pack (mod fixo: não é item de loja nem ocupa `set_dashbrd`). **O usuário informa o `.scs` do pack que já tem**; o gerador lê só os interiores, no navegador. Cada caminhão tem um `truck.json` (medidas) em `trucks/<id>/`. Sem conta, sem rede externa; nada do usuário sai da página.
 
 Repositório: https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard
 
@@ -51,8 +51,8 @@ Escopos: `core` (DDS/ZIP), `model` (PMG/PMD/malha), `ui` (gerador.html), `tools`
 ### 1.5 Escopo e segurança
 - O gerador **só escreve arquivos de mod** e roda inteiro no navegador. Zero chamadas de rede, zero dependências em tempo de execução.
 - Todo texto vindo do usuário passa por `cleanHandle` e é exibido com `textContent` (detalhes e lacunas em [`SECURITY.md`](SECURITY.md)).
-- Nunca versionar arquivos do pack do Tonho Nunes, do jogo, nem a foto pessoal (`foto_painel.png`) ou renders do interior (ver `.gitignore`).
-  `tools/patch2.json` é só medida numérica derivada do interior — **confirmar com o autor do pack antes de tornar o repositório público**.
+- **O repositório é PÚBLICO.** Nunca versionar packs `.scs`, interiores extraídos (`trucks/*/*.pmg|pmd`), arquivos do jogo, a foto pessoal (`foto_painel.png`) nem renders do interior (ver `.gitignore`). Só entram medidas numéricas (`truck.json`, `patch2.json`).
+  O gerador depende de um arquivo do usuário (o pack); os interiores extraídos em `trucks/<id>/` são só locais, para testes e para medir.
   Manter [`CREDITS.md`](CREDITS.md) correto.
 - Licença: **ainda não definida neste repositório.** Os projetos irmãos usam **PolyForm Noncommercial 1.0.0** (Kelvin Henrique Ferreira).
   Não adotar licença permissiva (MIT etc.) sem o Kelvin pedir.
@@ -127,9 +127,9 @@ node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # po
 ## 4. Arquitetura
 
 ```
-trucks/<id>/truck.json ┬─► gerador.html (fetch, mesmo servidor; `node tools/serve.js`) ─► .scs
-trucks/<id>/*.pmg|pmd ──┘     ▲ núcleo: tools/core_model.js ─► tools/build_gerador.js
-                                  └─ tools/make_fixed.js (mesma saída, linha de comando)
+pack .scs do usuário ──► gerador.html (lê só os interiores, no navegador) ─► .scs
+trucks/<id>/truck.json ──► medidas e parte alvo (fetch, mesmo servidor; `node tools/serve.js`)
+       núcleo: tools/core_base.js + core_pack.js + core_model.js ─► tools/build_gerador.js   (CLI de desenvolvimento: tools/make_fixed.js, com interiores locais)
 
 docs/        engenharia, código limpo, performance
 dist/        (removido) saída local de build; não versionar .scs gerados

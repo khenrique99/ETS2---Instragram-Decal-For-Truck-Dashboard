@@ -10,21 +10,22 @@ pelas ferramentas, (3) segredos/dados pessoais no Git e (4) a futura versão par
 |---|---|---|---|
 | Campo `@usuario` | Qualquer pessoa (e, no site, qualquer visitante) | Injeção em arquivos `.sii`/`readme` do mod; XSS na página | Mitigado (abaixo) |
 | Cores, sliders, textos de tamanho | Usuário | Valores fora da faixa que quebrem a geometria | Mitigado (limites no núcleo) |
-| Arquivos de `trucks/` servidos ao navegador | Mantenedor | Arquivo adulterado no servidor; id de caminhão forjado na URL | Ids validados (`/^[a-z0-9_-]+$/`); `serve.js` serve só uma lista permitida |
+| Pack `.scs` escolhido pelo usuário (lido no navegador) | Usuário | Arquivo malformado que cause leitura fora dos limites ou travamento | Cabeçalho (`SCS#`, CITY), índice e offsets validados; leitura parcial; descompressão limitada (64 MB para `.pmg`, 4 MB para o resto) |
+| `trucks/index.json` e `truck.json` servidos ao navegador | Mantenedor | Arquivo adulterado no servidor; id de caminhão forjado na URL | Ids validados (`/^[a-z0-9_-]+$/`); `serve.js` serve só uma lista permitida |
 | `.scs`/`.pmg` lidos pelas ferramentas CLI | Usuário/terceiros | Arquivo malformado que cause leitura fora dos limites ou travamento | Parcial — ver lacunas |
 | Repositório Git | Desenvolvedor | Vazamento de segredos, fotos, dados de terceiros | Mitigado por `.gitignore` e revisão |
 | Site futuro | Visitantes anônimos | CSP, cabeçalhos, XSS, abuso | **Pendente** |
 
 ## Controles em vigor (verificados no código)
 
-1. **Sem recursos externos e nada do usuário sai da página.** O `gerador.html` só faz `fetch` do mesmo servidor (`trucks/index.json`, `trucks/<id>/truck.json` e os `.pmg/.pmd` do caminhão); sem scripts, fontes ou imagens remotas. O usuário não envia arquivo nenhum.
+1. **Sem recursos externos e nada do usuário sai da página.** O `gerador.html` só faz `fetch` do mesmo servidor (`trucks/index.json` e `trucks/<id>/truck.json`); sem scripts, fontes ou imagens remotas. O pack escolhido é lido pela File API, processado localmente e **nunca enviado**.
 2. **Zero dependências.** Não há `package.json` nem bibliotecas de terceiros em tempo de execução; a superfície de cadeia de suprimentos é nula hoje.
 3. **Entrada do `@usuario` sanitizada.** `cleanHandle` remove tudo fora de `[A-Za-z0-9._]` e limita a 30 caracteres. Isso impede aspas, quebras de linha e `@@` que alterariam o `.sii`, e caracteres HTML. A interface usa `textContent` (não `innerHTML`) para mostrar valores.
 4. **Nomes de arquivo no ZIP são fixos** (definidos pelo código, nunca vindos do usuário): sem *path traversal*.
 5. **O `.scs` contém apenas dados** (texto de definição, materiais, modelo, texturas). Não geramos DLLs, plugins nem scripts.
 6. **Limites de geometria no núcleo.** Largura, deslocamento e altura são recortados para a área válida; larguras impossíveis lançam erro em vez de gerar um modelo inválido.
 7. **Segredos fora do Git.** `.claude/settings.local.json` é ignorado; o `gh` usa o chaveiro do sistema (nenhum token em arquivos do projeto). A foto pessoal e as imagens renderizadas do interior estão no `.gitignore`.
-8. **Repositório privado** até a revisão de direitos (ver abaixo).
+8. **Repositório público sem arquivos de terceiros.** O usuário informa o próprio pack; o `.gitignore` bloqueia `*.scs` e os interiores extraídos (`trucks/*/*.pmg|pmd`). Só medidas numéricas são versionadas (ver `CREDITS.md`).
 
 ## Lacunas conhecidas (a corrigir)
 
@@ -38,7 +39,7 @@ pelas ferramentas, (3) segredos/dados pessoais no Git e (4) a futura versão par
 ## Dados de terceiros e direitos
 
 - `tools/patch2.json` deriva de **medidas** do interior do *Pack Acessórios dos Volvos FH5* (Tonho Nunes). Confirmar com o autor antes de tornar o repositório público ou publicar no site.
-- Nunca commitar arquivos do pack, do jogo (SCS Software) ou do logotipo do Instagram. O ícone é desenhado por formas simples.
+- Nunca commitar packs `.scs`, interiores extraídos (`trucks/*/*.pmg|pmd`), arquivos do jogo (SCS Software) ou o logotipo do Instagram. **O repositório é público.** O ícone é desenhado por formas simples.
 - O projeto é de fãs e não tem vínculo com SCS Software nem com Meta.
 
 ## Para a futura versão no site
@@ -68,4 +69,4 @@ Como o projeto está em fase de teste, não há prazo formal de resposta; vulner
 - [ ] Alguma chamada de rede, recurso externo ou dependência nova? (Não deveria haver.)
 - [ ] Algum arquivo de terceiros, foto ou segredo no `git status`?
 - [ ] Os limites de entrada (largura, deslocamento, altura) continuam recortados no núcleo?
-- [ ] O `fetch` continua só no mesmo servidor, com ids validados, e o `serve.js`/o site não expõem os packs `.scs` nem outros arquivos fora da lista?
+- [ ] O `fetch` continua só no mesmo servidor (ids validados) e o pack escolhido é lido somente localmente, com descompressão limitada?

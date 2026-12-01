@@ -7,7 +7,7 @@ Truck pack: *Pack Acessórios dos Volvos FH5* (Tonho Nunes), with the **"2026 Fa
 
 ## Setup
 
-1. Run `node tools/serve.js`, open <http://localhost:8080/gerador.html>, pick the truck and enter a username.
+1. Run `node tools/serve.js`, open <http://localhost:8080/gerador.html>, pick the truck, select its pack `.scs` and enter a username.
 2. Click **Gerar mod (.scs)** and save `Insta_Sticker_Fixo_<truck>_test123.scs` in `Documents\Euro Truck Simulator 2\mod`.
 3. In the Mod Manager, enable the pack and fixed mod, in that order. Keep the old `Insta_Sticker_Volante_...` accessory disabled.
 4. Start the game with `-nointro -developer` and load the profile.
