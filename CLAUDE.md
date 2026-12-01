@@ -1,8 +1,8 @@
 # CLAUDE.md — ETS2 Instagram Decal for Truck Dashboard
 
 Gerador **offline, em HTML**, que monta um mod (`.scs`) para Euro Truck Simulator 2 com um **adesivo do Instagram (`@usuario`)
-no painel do Volvo FH5** do *Pack Acessórios dos Volvos FH5* (Tonho Nunes): textura, modelo 3D (`.pmg/.pmd` escritos por código),
-acessório na loja de tuning e ícone. Sem servidor, sem conta, sem rede. Nunca toca no jogo: só gera arquivos de mod.
+fixo na coluna do volante do Volvo FH5** do *Pack Acessórios dos Volvos FH5* (Tonho Nunes): textura, modelo 3D (`.pmg/.pmd` escritos por código)
+integrado ao interior `24_gt` do pack (mod fixo: não é item de loja nem ocupa `set_dashbrd`). O usuário seleciona o pack localmente no navegador; nada é enviado. Sem servidor, sem conta, sem rede. Nunca toca no jogo: só gera arquivos de mod.
 
 Repositório: https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard
 
@@ -71,20 +71,20 @@ Detalhes em [`docs/ENGINEERING.md`](docs/ENGINEERING.md), [`docs/CLEAN_CODE.md`]
 - `gerador.html` é **gerado**: editar `tools/core_model.js`/`tools/patch2.json` e rodar `node tools/build_gerador.js`. Não editar o bloco `/*MODEL_BEGIN*/ … /*MODEL_END*/`.
 
 ### 2.2 Testes (precisam do pack do Tonho, que NÃO está no repositório)
-Os testes leem o interior `24_slp` de dentro do pack (`Pack Acessorios dos Volvo_FH5.scs`, HashFS v1).
+Os testes leem o interior `24_gt` de dentro do pack (`Pack Acessorios dos Volvo_FH5.scs`, HashFS v1).
 
 ```powershell
-node tools/getfile.js <pack.scs> vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_slp.pmg  <saida.pmg>
-node tools/getfile.js <pack.scs> vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_slp.pmd  <saida.pmd>
+node tools/getfile.js <pack.scs> vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_gt.pmg  <saida.pmg>
+node tools/getfile.js <pack.scs> vehicle/truck/volvo_fh_2021/tonho_nunes/interior/24_gt.pmd  <saida.pmd>
 node tools/getfile.js <pack.scs> vehicle/truck/scania_2016_tcd/acessorios/parabrisa/a.pmg <a.pmg>   # modelo real de referência
 node tools/getfile.js <pack.scs> vehicle/truck/scania_2016_tcd/acessorios/parabrisa/a.pmd <a.pmd>
 
 node tools/test_pmgwrite.js <a.pmg> <a.pmd>                                   # escritor reproduz o modelo real byte a byte
-node tools/test_mod.js <24_slp.pmg> <24_slp.pmd> <a.pmg> <a.pmd> <saida.scs>  # ponta a ponta (deve terminar em "TUDO OK")
+node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # ponta a ponta (deve terminar em "TUDO OK")
 ```
 
-- Regenerar o mapa de projeção (só se mudar a câmera/área): `node tools/make_patch2.js <24_slp.pmg> <24_slp.pmd> tools/patch2.json` (~80 s) e depois `node tools/build_gerador.js`.
-- Render de conferência: `STK_MODEL="<x.pmg>|<x.pmd>" node tools/render.js <pack> <24_slp.pmg> <24_slp.pmd> tools/sticker_b.png saida.png zoom|driver|close|wide --noplate`.
+- Regenerar o mapa de projeção (só se mudar a câmera/área): `node tools/make_patch2.js <24_gt.pmg> <24_gt.pmd> tools/patch2.json` (~80 s) e depois `node tools/build_gerador.js`.
+- Render de conferência: `STK_MODEL="<x.pmg>|<x.pmd>" node tools/render.js <pack> <24_gt.pmg> <24_gt.pmd> tools/sticker_b.png saida.png zoom|driver|close|wide --noplate`.
 - Bug corrigido ganha teste. **Não afirmar que algo funciona no jogo sem teste real registrado**; dizer o que foi só testado sem o jogo.
 
 ### 2.3 Pull requests
@@ -95,8 +95,8 @@ node tools/test_mod.js <24_slp.pmg> <24_slp.pmd> <a.pmg> <a.pmd> <saida.scs>  # 
 ## 3. Estado e fatos técnicos verificados (não redescobrir)
 
 ### 3.1 Estado
-- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). **Nunca testado dentro do jogo.** Qualquer relato de teste
-  e o `game.log.txt` são a informação mais valiosa. Próximo passo planejado: versão para o **site**.
+- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). **Patch fixo `24_gt` confirmado pelo Kelvin no jogo** (posição na capa da coluna de direção). A saída direta do HTML (pack selecionado → `.scs`) foi validada
+  no navegador; confirmar no jogo ainda é pendência. Próximo passo planejado: versão para o **site** (Next.js/React, tudo no navegador do usuário).
 
 ### 3.2 Formatos e geometria
 - **Pacote .scs**: ZIP **sem compressão**. O pack do Tonho é HashFS v1 (`SCS#`, CityHash64 v1.1; ramo curto = variante original 1.1, constantes k0..k3).
@@ -111,7 +111,8 @@ node tools/test_mod.js <24_slp.pmg> <24_slp.pmd> <a.pmg> <a.pmd> <saida.scs>  # 
   (`suitable_for[]: "set_dashbrd"`). Ícone: `/material/ui/accessory/<icon>.mat|.tobj|.dds` (256×64 DXT5, material `ui`).
 - **Superfície do adesivo**: `tools/patch2.json` = projeção a partir do olho `(0,-0.02,0.30)` olhando `(0,-0.485,-0.82)`; plano virtual a ~1.21 m; área contínua da peça 49:
   `t ∈ [-0.030, 0.0155]`, `|s| ≤ 0.145`. A quina rampa/faixa é real. Folga do adesivo sobre o painel: 2.5 mm ao longo da normal.
-- **Interior validado**: `24_slp` ("2026 Facelift"); a superfície vem de `part_24` (peças 49–75), então vale para as variantes dessa cabine. Outros interiores não foram medidos.
+- **Interior validado**: `24_gt` (2026 Facelift robust/dynamic/progressive). O mapa `patch2.json` está no referencial do locator `steering_w` (superfície: capa da coluna de direção);
+  o gerador integra a malha como nova peça na `part_24` (última parte contígua do PMG) e adiciona o material ao PMD. **Não mudar essas premissas sem teste no jogo.** `patch2.json` guarda posições com 5 casas (0,01 mm). Outros interiores não foram medidos.
 
 ### 3.3 Riscos/pendências
 1. Teste no jogo (carregamento do modelo, aparência do material decal, slot na loja).
@@ -131,7 +132,7 @@ tools/patch2.json ───┼─► tools/build_gerador.js ─► gerador.html 
 núcleo (DDS, ZIP) ───┘                                   ▲
                                                          └─ tools/make_scs.js (mesma saída, linha de comando)
 docs/        engenharia, código limpo, performance
-dist/        exemplo gerado
+dist/        (removido) saída local de build; não versionar .scs gerados
 tools/       build, leitura/escrita de modelos, render e testes (offline)
 ```
 
