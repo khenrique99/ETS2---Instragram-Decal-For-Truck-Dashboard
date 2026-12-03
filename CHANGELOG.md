@@ -10,9 +10,11 @@ mudar sem aviso.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/). Versions before 1.0.0 may change without notice.
 
-Pré-lançamento **0.3.0-beta** (ETS2 1.62): o patch fixo do FH5 foi confirmado pelo usuário no jogo; o Scania NTG ainda **não foi testado no jogo**. / Pre-release **0.3.0-beta** (ETS2 1.62): the FH5 fixed patch was confirmed in-game by the user; the Scania NTG has **not been tested in-game** yet.
+Versão atual **1.0.0** (ETS2 1.62). No jogo, só o interior `24_gt` do FH5 foi confirmado; os demais interiores do FH5 e o Scania NTG passam nos testes automáticos, mas **ainda não foram testados no jogo**. / Current version **1.0.0** (ETS2 1.62). In-game, only the FH5 `24_gt` interior was confirmed; the other FH5 interiors and the Scania NTG pass the automated tests but have **not been tested in-game** yet.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-03 (ETS2 1.62)
 
 ### Adicionado / Added
 
@@ -22,7 +24,15 @@ Pré-lançamento **0.3.0-beta** (ETS2 1.62): o patch fixo do FH5 foi confirmado 
 
 ### Alterado / Changed
 
+- `package_version` do mod fixo: `1.0`. / Fixed mod `package_version`: `1.0`.
 - `truck.json` aceita `part` por interior (`it.part || truck.part`) e `patch` no nível do caminhão; `tools/test_mod.js` e `tools/make_scs.js` leem `TRUCK.patch`. / `truck.json` accepts a per-interior `part` and a truck-level `patch`; `tools/test_mod.js` and `tools/make_scs.js` read `TRUCK.patch`.
+
+### Limitações conhecidas / Known limitations
+
+- **Só o `24_gt` do FH5 foi confirmado no jogo.** Os outros cinco interiores do FH5 e o Scania NTG (cabines normal e super) **não foram testados no jogo**; o roteiro está em `docs/TESTE-NO-JOGO.md`. / **Only the FH5 `24_gt` was confirmed in-game.** The other five FH5 interiors and the Scania NTG (normal and super cabs) have **not been tested in-game**; the script is in `docs/TESTING-IN-GAME.md`.
+- FH5 com volante à direita (UK): usa modelos do jogo base fora do pack; o adesivo não aparece. / FH5 right-hand drive (UK): uses base-game models that are not in the pack; the decal does not appear.
+- Volvo FH3/FH4 não suportado (cabine no jogo base). / Volvo FH3/FH4 unsupported (cab lives in the base game).
+- Posição da câmera do motorista estimada. / Driver camera position is estimated.
 
 ## [0.3.0-beta] - 2026-12-01 (pré-lançamento / pre-release, ETS2 1.62)
 

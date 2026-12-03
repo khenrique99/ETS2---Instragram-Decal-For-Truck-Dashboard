@@ -62,7 +62,7 @@ Uma mudança está pronta quando:
 
 ## Versionamento
 
-- O mod fixo usa `package_version` `0.1` em `buildTruckModFiles`. Atualizar quando o formato mudar. (`buildModFiles` ainda gera um acessório-base legado só para aproveitar o modelo/material; ver pendência de limpeza.)
+- O mod fixo usa `package_version` `1.0` em `buildTruckModFiles`. Atualizar quando o formato mudar. (`buildModFiles` ainda gera um acessório-base legado só para aproveitar o modelo/material; ver pendência de limpeza.)
 - [`CHANGELOG.md`](../CHANGELOG.md) (Keep a Changelog, pt-BR/en): toda mudança entra em `Unreleased` no PR para a `dev`; na promoção vira `[X.Y.Z]`.
 - Notas da release em pt-BR e inglês (compatibilidade com a versão do ETS2 e do pack, instalação, arquivos, novidades), em `docs/release-notes-X.Y.Z.md`.
 - Dívida: hoje a versão está escrita no meio do texto do manifesto; extrair para uma constante única.

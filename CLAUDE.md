@@ -40,7 +40,7 @@ Escopos: `core` (DDS/ZIP), `model` (PMG/PMD/malha), `ui` (gerador.html), `tools`
 
 ### 1.4 Versionamento e releases
 - SemVer; versões `0.x` podem mudar sem aviso. **Fonte única da versão:** o `package_version` do `manifest.sii` em `tools/core_model.js`
-  (hoje `"0.2"`). Atualizar também o `CHANGELOG.md` (seção `Unreleased` em todo PR para a `dev`; vira `[X.Y.Z]` na promoção).
+  (hoje `"1.0"`). Atualizar também o `CHANGELOG.md` (seção `Unreleased` em todo PR para a `dev`; vira `[X.Y.Z]` na promoção).
 - **Tag da release = `v<versão do gerador>+ets2.<versão do jogo>`**, ex.: `v0.3.0+ets2.1.62` (usar a versão do ETS2 **em que foi testado**).
   Release nova para outra versão do jogo = nova tag com o mesmo gerador ou gerador novo.
 - Pré-lançamento (beta/experimental): sufixo na versão (`v0.3.0-beta+ets2.1.62`) **na `dev`**, marcado como *pre-release* no GitHub; a `main` fica na estável.
