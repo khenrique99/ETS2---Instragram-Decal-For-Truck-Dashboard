@@ -6,7 +6,7 @@ const m = { exports: {} }; new Function('module', core)(m); const C = m.exports;
 const { loadModel } = require('./pmgread.js');
 const pw = require('./pmgwrite.js');
 const path = require('path');
-const TRUCK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'trucks', 'volvo_fh5', 'truck.json'), 'utf8')), PATCH = TRUCK.interiors[0].patch, BAND = TRUCK.band;   // medição do FH5
+const TRUCK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'trucks', 'volvo_fh5', 'truck.json'), 'utf8')), PATCH = TRUCK.patch, BAND = TRUCK.band;   // medição do FH5
 const [intPmg, intPmd, aPmg, aPmd, outScs] = process.argv.slice(2);
 let fails = 0; const ok = (c, msg) => { console.log((c ? '  ✔ ' : '  ✘ ') + msg); if (!c) fails++; };
 const eq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);

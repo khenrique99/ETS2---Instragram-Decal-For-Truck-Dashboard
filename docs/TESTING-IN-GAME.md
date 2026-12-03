@@ -30,6 +30,20 @@ Truck pack: *Pack Acessórios dos Volvos FH5* (Tonho Nunes), with the **"2026 Fa
 | 10 | Save, reload and drive | The decal stays in place without a noticeable FPS drop | |
 | 11 | Generate a new mod in the HTML (different username/size) and replace the fixed patch | New text/size appears; keep only one fixed patch active | |
 
+## Other FH5 cabs and Scania (not tested in-game yet)
+
+The generated FH5 mod carries six interiors; only `24_gt` was confirmed. Repeat items 3, 4, 6 and 9 in each cab below and record the result (the same check applies to the Scania NTG cabs):
+
+| Interior | Cab to pick in-game | Item 3 (fixed and aligned) | Item 6 (no floating/burying) |
+|---|---|---|---|
+| `24_gt_xl` | 2026 Facelift, **high** (h3, aero or 8x4) | | |
+| `24_slp` | 2026 Facelift, **low** (h1) | | |
+| `gt` | FH5 **2021**, mid (h2) | | |
+| `gt_xl` | FH5 **2021**, high (h3 or 8x4) | | |
+| `slp` | FH5 **2021**, low (h1) | | |
+
+In `game.log.txt` also search for `24_gt_xl.pmg`, `24_slp.pmg`, `gt.pmg`, `gt_xl.pmg` and `slp.pmg`. For the 2021 interiors check the dyn, prog and fh16 variants (the 2026 ones also have rob).
+
 ## If something fails — what to send
 
 For each failed item, note and send:

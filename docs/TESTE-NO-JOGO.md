@@ -30,6 +30,20 @@ Pack do caminhão: *Pack Acessórios dos Volvos FH5* (Tonho Nunes), com a cabine
 | 10 | Salvar, recarregar e dirigir | O adesivo permanece e não há queda perceptível de FPS | |
 | 11 | Gerar outro mod pelo HTML (outro usuário/tamanho) e substituir o patch fixo | O novo texto/tamanho aparece; ative só um patch fixo por vez | |
 
+## Outras cabines do FH5 e Scania (ainda sem teste no jogo)
+
+O mod gerado do FH5 traz seis interiores; só o `24_gt` foi confirmado. Repita os itens 3, 4, 6 e 9 em cada cabine abaixo e anote o resultado (a mesma checagem vale para as cabines do Scania NTG):
+
+| Interior | Cabine para escolher no jogo | Item 3 (fixo e alinhado) | Item 6 (sem flutuar/enterrar) |
+|---|---|---|---|
+| `24_gt_xl` | 2026 Facelift, **alta** (h3, aero ou 8x4) | | |
+| `24_slp` | 2026 Facelift, **baixa** (h1) | | |
+| `gt` | FH5 **2021**, média (h2) | | |
+| `gt_xl` | FH5 **2021**, alta (h3 ou 8x4) | | |
+| `slp` | FH5 **2021**, baixa (h1) | | |
+
+No `game.log.txt`, procure também por `24_gt_xl.pmg`, `24_slp.pmg`, `gt.pmg`, `gt_xl.pmg` e `slp.pmg`. Nos interiores de 2021 confira as variantes dyn, prog e fh16 (os de 2026 têm também rob).
+
 ## Se algo falhar — o que enviar
 
 Para cada item que não deu certo, anote e envie:

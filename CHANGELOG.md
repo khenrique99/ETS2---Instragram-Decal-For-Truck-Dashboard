@@ -10,9 +10,29 @@ mudar sem aviso.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/). Versions before 1.0.0 may change without notice.
 
-Pré-lançamento **0.3.0-beta** (ETS2 1.62): o patch fixo do FH5 foi confirmado pelo usuário no jogo; o Scania NTG ainda **não foi testado no jogo**. / Pre-release **0.3.0-beta** (ETS2 1.62): the FH5 fixed patch was confirmed in-game by the user; the Scania NTG has **not been tested in-game** yet.
+Versão atual **1.0.0** (ETS2 1.62). No jogo, só o interior `24_gt` do FH5 foi confirmado; os demais interiores do FH5 e o Scania NTG passam nos testes automáticos, mas **ainda não foram testados no jogo**. / Current version **1.0.0** (ETS2 1.62). In-game, only the FH5 `24_gt` interior was confirmed; the other FH5 interiors and the Scania NTG pass the automated tests but have **not been tested in-game** yet.
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-03 (ETS2 1.62)
+
+### Adicionado / Added
+
+- **Volvo FH5: todos os interiores do pack** (`24_gt_xl`, `24_slp`, `gt`, `gt_xl`, `slp`, além do `24_gt`). Cada um foi medido separadamente e deu o mesmo mapa de projeção do `24_gt` (diferença máxima de 0,02 mm), então `truck.json` guarda uma medição só (`patch`) e cada interior indica a sua parte alvo (`part_24` nos de 2026, `part` nos de 2021). O mod gerado passa a trazer 6 interiores (≈ 33 MB). **Só o `24_gt` foi confirmado no jogo; os outros cinco ainda não foram testados no jogo.**
+  / **Volvo FH5: every interior in the pack** (`24_gt_xl`, `24_slp`, `gt`, `gt_xl`, `slp`, plus `24_gt`). Each was measured separately and gave the same projection map as `24_gt` (max difference 0.02 mm), so `truck.json` holds a single measurement (`patch`) and each interior names its target part (`part_24` for 2026, `part` for 2021). The generated mod now carries 6 interiors (≈ 33 MB). **Only `24_gt` was confirmed in-game; the other five have not been tested in-game yet.**
+- `tools/test_truck.js`: teste estrutural do mod por interior (peças originais idênticas, +1 peça na parte alvo, material novo em todos os looks do PMD, adesivo assentado no painel). / `tools/test_truck.js`: per-interior structural test of the mod (original pieces identical, +1 piece in the target part, new material in every PMD look, decal seated on the panel).
+
+### Alterado / Changed
+
+- `package_version` do mod fixo: `1.0`. / Fixed mod `package_version`: `1.0`.
+- `truck.json` aceita `part` por interior (`it.part || truck.part`) e `patch` no nível do caminhão; `tools/test_mod.js` e `tools/make_scs.js` leem `TRUCK.patch`. / `truck.json` accepts a per-interior `part` and a truck-level `patch`; `tools/test_mod.js` and `tools/make_scs.js` read `TRUCK.patch`.
+
+### Limitações conhecidas / Known limitations
+
+- **Só o `24_gt` do FH5 foi confirmado no jogo.** Os outros cinco interiores do FH5 e o Scania NTG (cabines normal e super) **não foram testados no jogo**; o roteiro está em `docs/TESTE-NO-JOGO.md`. / **Only the FH5 `24_gt` was confirmed in-game.** The other five FH5 interiors and the Scania NTG (normal and super cabs) have **not been tested in-game**; the script is in `docs/TESTING-IN-GAME.md`.
+- FH5 com volante à direita (UK): usa modelos do jogo base fora do pack; o adesivo não aparece. / FH5 right-hand drive (UK): uses base-game models that are not in the pack; the decal does not appear.
+- Volvo FH3/FH4 não suportado (cabine no jogo base). / Volvo FH3/FH4 unsupported (cab lives in the base game).
+- Posição da câmera do motorista estimada. / Driver camera position is estimated.
 
 ## [0.3.0-beta] - 2026-12-01 (pré-lançamento / pre-release, ETS2 1.62)
 

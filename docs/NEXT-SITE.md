@@ -150,13 +150,13 @@ Entrada fixa: `tools/sticker_b.png` (1024×256), usuário `teste123`, largura 14
 
 | Caminhão | Pack de teste | SHA-256 esperado |
 |---|---|---|
-| `volvo_fh5` | `Pack Acessorios dos Volvo_FH5.scs` | `00d2b300219711a2ddb079dee21a7a7e382f98bd0873682dff4638a3a0cdddbc` |
-| `scania_ntg` | `Scania_NTG_Tonho_Nunes.scs` | `a67a643bfbff3fefd3aa86ae33eb32a1d04a8e68179f03340ddc293694abbc5f` |
+| `volvo_fh5` | `Pack Acessorios dos Volvo_FH5.scs` | `8a9f12c2ffc655c68113fe38e737582aa6e3693916f601c9af94104d8edcc402` |
+| `scania_ntg` | `Scania_NTG_Tonho_Nunes.scs` | `b72b9c74b650dce5711ffd3368bf8cda2e26fe37c121dd3dfad5797d3de91b53` |
 
-(Valores de `node tools/make_fixed.js …` e também de `readHashFsEntry` direto do pack, com `package_version "0.3"`. Se mudar o formato do mod ou a versão, **recalcule e atualize esta tabela**.) Em Node ≥ 20, `await fs.openAsBlob(caminhoDoPack)` dá um `Blob` que serve de `file`; para decodificar o PNG use `tools/png.js`. Os packs não estão no repositório: o dono tem os arquivos.
+(Valores de `node tools/make_fixed.js …` e também de `readHashFsEntry` direto do pack, com `package_version "1.0"`. Se mudar o formato do mod ou a versão, **recalcule e atualize esta tabela**.) Em Node ≥ 20, `await fs.openAsBlob(caminhoDoPack)` dá um `Blob` que serve de `file`; para decodificar o PNG use `tools/png.js`. Os packs não estão no repositório: o dono tem os arquivos.
 
 Casos de pack (comportamento que a interface precisa ter; todos verificados no `gerador.html`):
-- Pack FH5 com FH5 selecionado → "reconhecido"; gera 7 arquivos, ≈ 5,97 MB.
+- Pack FH5 com FH5 selecionado → "reconhecido"; gera 17 arquivos (6 interiores), ≈ 33,16 MB (valor do `make_fixed.js`; não reconferido no navegador).
 - Pack NTG com FH5 selecionado → troca para NTG sozinho; gera 9 arquivos, ≈ 8,28 MB.
 - Pack FH3/FH4 (ou qualquer outro `.scs`) → recusado ("não é o pack do …").
 - Arquivo que não é `.scs` (ex.: PNG) → "Este arquivo não é um pack .scs do jogo."

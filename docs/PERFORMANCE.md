@@ -81,6 +81,6 @@ const run = fn => { fn(); const a = []; for (let i = 0; i < 15; i++) { const s =
 console.log('buildModFiles (ms, mediana):', run(() => C.buildModFiles(rgba, W, H, 'usuario', icon, { width: 0.14, xoff: 0, yfrac: 1 })).toFixed(1));
 ```
 
-No navegador (via `node tools/serve.js`): DevTools → Performance → escolher o caminhão, selecionar o pack e clicar em "Gerar mod (.scs)". Medido com packs reais de 436–743 MB: ≈ 0,2 s (FH5) e ≈ 0,3 s (NTG) por geração, incluindo a leitura dos interiores (≈ 70–80 ms); o pack não é carregado inteiro. Testes de malha: `node tools/test_mod.js …`.
+No navegador (via `node tools/serve.js`): DevTools → Performance → escolher o caminhão, selecionar o pack e clicar em "Gerar mod (.scs)". Medido com packs reais de 436–743 MB: ≈ 0,2 s (FH5, só o `24_gt`; **não remedido** com os 6 interiores, que geram ≈ 33 MB) e ≈ 0,3 s (NTG) por geração, incluindo a leitura dos interiores (≈ 70–80 ms); o pack não é carregado inteiro. Testes de malha: `node tools/test_mod.js …`.
 
 Regra: registrar a máquina, o navegador/Node e o tamanho da entrada junto com cada número.
