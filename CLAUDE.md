@@ -140,3 +140,10 @@ tools/       build, leitura/escrita de modelos, render e testes (offline)
 - Ler este arquivo antes de começar; trabalhar em branch a partir da `dev`.
 - Ao mexer em branches, releases ou documentação, olhar o `ETS2---Airbrake-Audio` para manter o mesmo padrão.
 - Respeitar §1.1 em **todo** commit e PR.
+
+## 6. Kit de agentes (`/feature`, `/fix`, `/review`…)
+@.claude/principles.md
+@.claude/project.md
+
+Em conflito entre o kit e este arquivo, **valem as seções 1 a 5 deste `CLAUDE.md`** e `.claude/stacks/local.md` (nunca editar arquivo do kit; ele é sobrescrito na atualização).
+Resumo dos desvios: sem cadeia automática (commit e push só quando o Kelvin pedir), sem release automático (`/release` e `/pr` não se aplicam), comentários e mensagens em pt-BR.
