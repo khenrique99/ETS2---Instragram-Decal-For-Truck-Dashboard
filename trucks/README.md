@@ -14,14 +14,15 @@ trucks/
 
 | Pasta | Pack (Tonho Nunes) | Interiores usados | Parte que recebe o adesivo |
 |---|---|---|---|
-| `volvo_fh5/` | `Pack Acessorios dos Volvo_FH5.scs` | `24_gt` | `part_24` |
+| `volvo_fh5/` | `Pack Acessorios dos Volvo_FH5.scs` | 2026 Facelift: `24_gt` (média), `24_gt_xl` (alta), `24_slp` (baixa) · 2021: `gt`, `gt_xl`, `slp` | `part_24` (2026) e `part` (2021) |
 | `scania_ntg/` | `Scania_NTG_Tonho_Nunes.scs` | `model` (cabine normal) e `model_super` (cabine super) | `basic` (cada cabine tem a sua medição) |
 | FH3/FH4 | `Pack Acessorios dos Volvos_FH3_FH4.scs` | — | **Não suportado:** o pack só tem acessórios; a cabine está nos arquivos do jogo. |
 
 ## O que é `truck.json`
 
 `id`, `name`, `label`, `packName` (nome do arquivo que o usuário deve informar), `part`, `hookup`, `band` (região do adesivo no plano do olho), `readme` e `interiors[]` com
-`file` (nome local para as ferramentas de desenvolvimento), `pmg`/`pmd` (caminho **dentro do pack**; é o que o gerador procura) e `patch` (mapa de projeção **por interior**: cabines diferentes têm painéis diferentes).
+`file` (nome local para as ferramentas de desenvolvimento), `pmg`/`pmd` (caminho **dentro do pack**; é o que o gerador procura), `part` (parte alvo **deste** interior; sem ele vale a do caminhão) e `patch` (mapa de projeção).
+O `patch` pode ficar no nível do caminhão (vale para todos os interiores sem `patch` próprio; é o caso do FH5, onde os 6 interiores deram o mesmo mapa, ≤ 0,02 mm) ou por interior (Scania: cabines diferentes têm painéis diferentes).
 O núcleo recusa a geração se o adesivo ficar longe do volante do interior (medição trocada).
 
 ## Uso de desenvolvimento (testes e medições)
@@ -29,7 +30,7 @@ O núcleo recusa a geração se o adesivo ficar longe do volante do interior (me
 Os `.pmg/.pmd` extraídos e os packs `.scs` inteiros podem ficar nestas pastas, mas **são ignorados pelo Git** (`trucks/*/*.pmg`, `trucks/*/*.pmd`, `trucks/**/*.scs`): o repositório é público e não pode ter arquivos do pack.
 
 ```powershell
-node tools/extract_truck.js "C:\caminho\Pack Acessorios dos Volvo_FH5.scs" trucks/volvo_fh5      # gera interior.pmg/pmd (local)
+node tools/extract_truck.js "C:\caminho\Pack Acessorios dos Volvo_FH5.scs" trucks/volvo_fh5      # gera <file>.pmg/pmd de cada interior (local)
 node tools/make_fixed.js trucks/volvo_fh5 tools/sticker_b.png dist/teste.scs usuario 140 0 100   # gera o mod pela linha de comando
 ```
 
@@ -38,4 +39,6 @@ node tools/make_fixed.js trucks/volvo_fh5 tools/sticker_b.png dist/teste.scs usu
 1. Achar o caminho do interior dentro do pack (o HashFS só guarda hashes; os `.sii` do pack citam o `model:` do interior) e a parte visível em todas as variantes.
 2. Escrever um `measure.json` (olho/alvo relativos ao volante, peças que recebem o raio, grade), extrair o interior e rodar
    `node tools/make_patch2.js <interior.pmg> <interior.pmd> <saida.json> <measure.json>`.
-3. Montar o `truck.json`, acrescentar o id ao `index.json`, conferir a estrutura do mod gerado (peças originais idênticas, parte alvo +1) e testar no jogo.
+3. Montar o `truck.json`, acrescentar o id ao `index.json`, conferir a estrutura do mod gerado com `node tools/test_truck.js trucks/<id>` (peças originais idênticas, parte alvo +1, material em todos os looks, adesivo assentado) e testar no jogo.
+
+Medição do FH5 (referência): os de 2026 usam o padrão do `make_patch2.js` (olho `(0,-0.02,0.30)`, peças 0–19 e 49–75); os de 2021 usam `volvo_fh5/measure_2021.json` (peças da parte `part`, sem vidro/`shadowonly`/`decal`). Antes de reaproveitar um mapa em outro interior, **meça e compare**: aqui as peças laterais da capa diferem entre `24_gt`, `24_gt_xl` e `24_slp`, e só a medição mostrou que a área do adesivo não muda.

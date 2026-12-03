@@ -94,6 +94,8 @@ node tools/getfile.js <pack.scs> vehicle/truck/scania_2016_tcd/acessorios/parabr
 # 2) testes
 node tools/test_pmgwrite.js <a.pmg> <a.pmd>                                   # o escritor reproduz o modelo real byte a byte
 node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # ponta a ponta; deve terminar em "TUDO OK"
+node tools/extract_truck.js <pack.scs> trucks/<id>                            # extrai todos os interiores listados em truck.json (local, ignorado pelo Git)
+node tools/test_truck.js trucks/<id>                                          # estrutura do mod em CADA interior do caminhão; deve terminar em "TUDO OK"
 ```
 
 - Regenerar o mapa de projeção (só se mudar a câmera ou a área): `node tools/make_patch2.js <24_gt.pmg> <24_gt.pmd> tools/patch2.json` (≈ 80 s) e depois `node tools/build_gerador.js`.

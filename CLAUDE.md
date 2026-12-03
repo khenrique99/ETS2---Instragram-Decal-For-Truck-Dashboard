@@ -81,6 +81,7 @@ node tools/getfile.js <pack.scs> vehicle/truck/scania_2016_tcd/acessorios/parabr
 
 node tools/test_pmgwrite.js <a.pmg> <a.pmd>                                   # escritor reproduz o modelo real byte a byte
 node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # ponta a ponta (deve terminar em "TUDO OK")
+node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js trucks/<id>   # estrutura do mod em todos os interiores do caminhão ("TUDO OK")
 ```
 
 - Regenerar o mapa de projeção (só se mudar a câmera/área): `node tools/make_patch2.js <24_gt.pmg> <24_gt.pmd> tools/patch2.json` (~80 s) e depois `node tools/build_gerador.js`.
@@ -95,7 +96,7 @@ node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # po
 ## 3. Estado e fatos técnicos verificados (não redescobrir)
 
 ### 3.1 Estado
-- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). **Patch fixo `24_gt` confirmado pelo Kelvin no jogo** (posição na capa da coluna de direção). A saída direta do HTML (pack selecionado → `.scs`) foi validada
+- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). FH5 cobre os 6 interiores do pack; Scania, 2. **Patch fixo `24_gt` confirmado pelo Kelvin no jogo** (posição na capa da coluna de direção). A saída direta do HTML (pack selecionado → `.scs`) foi validada
   no navegador; confirmar no jogo ainda é pendência. Próximo passo planejado: versão para o **site** (Next.js/React, tudo no navegador do usuário).
 
 ### 3.2 Formatos e geometria
@@ -111,8 +112,12 @@ node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # po
   (`suitable_for[]: "set_dashbrd"`). Ícone: `/material/ui/accessory/<icon>.mat|.tobj|.dds` (256×64 DXT5, material `ui`).
 - **Superfície do adesivo**: `tools/patch2.json` = projeção a partir do olho `(0,-0.02,0.30)` olhando `(0,-0.485,-0.82)`; plano virtual a ~1.21 m; área contínua da peça 49:
   `t ∈ [-0.030, 0.0155]`, `|s| ≤ 0.145`. A quina rampa/faixa é real. Folga do adesivo sobre o painel: 2.5 mm ao longo da normal.
-- **Interior validado**: `24_gt` (2026 Facelift robust/dynamic/progressive). O mapa `patch2.json` está no referencial do locator `steering_w` (superfície: capa da coluna de direção);
-  o gerador integra a malha como nova peça na `part_24` (última parte contígua do PMG) e adiciona o material ao PMD. **Não mudar essas premissas sem teste no jogo.** `patch2.json` guarda posições com 5 casas (0,01 mm). Outros interiores não foram medidos.
+- **Interior validado no jogo**: `24_gt` (2026 Facelift robust/dynamic/progressive). O mapa `patch2.json` está no referencial do locator `steering_w` (superfície: capa da coluna de direção);
+  o gerador integra a malha como nova peça na `part_24` (última parte contígua do PMG) e adiciona o material ao PMD. **Não mudar essas premissas sem teste no jogo.** `patch2.json` guarda posições com 5 casas (0,01 mm).
+- **FH5, demais interiores** (`24_gt_xl`, `24_slp`, `gt`, `gt_xl`, `slp`; todos no pack, mesmos locators `steering_w`/`set_dashbrd` e mesmo olho): medidos com `make_patch2.js` (`trucks/volvo_fh5/measure_2021.json` nos de 2021; os de 2026 usam o padrão)
+  e **idênticos ao `24_gt` (≤ 0,02 mm)**, por isso `truck.json` tem um `patch` só. Parte alvo: `part_24` (2026) e `part` (2021; peça 1 = capa, 8/11 = laterais, vidro e `shadowonly` ignorados). Passam em `tools/test_truck.js`; **sem teste no jogo**.
+  FH5 UK (volante à direita): `gt_dyn_uk.sii` & cia. apontam para `vehicle/truck/volvo_fh_2021/interior/uk/{gt,gt_xl,slp}`, que NÃO estão no pack (não cobertos).
+  FH3/FH4: o pack não traz a cabine (`cab_c`, `cab_ab`, `slp`, `gt`, `gt_xl` são do `vehicle.scs` do jogo base); não medidos.
 
 ### 3.3 Riscos/pendências
 1. Teste no jogo (carregamento do modelo, aparência do material decal, slot na loja).

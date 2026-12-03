@@ -32,7 +32,7 @@ Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) 
 | `tools/test_mod.js`, `test_pmgwrite.js` | Testes de ponta a ponta (precisam do pack — ver [`docs/ENGINEERING.md`](docs/ENGINEERING.md)). |
 
 O adesivo é uma malha curva projetada a partir do olho do motorista para a capa da coluna de direção. O mapa foi medido
-no interior `24_gt` do FH5, usado pelas variantes 2026 Facelift robust, dynamic e progressive.
+no interior `24_gt` do FH5 (2026 Facelift robust, dynamic e progressive) e conferido nos outros cinco interiores do pack do FH5: `24_gt_xl`, `24_slp`, `gt`, `gt_xl` e `slp` (mesma superfície, diferença máxima de 0,02 mm).
 
 ## Desenvolvimento
 
@@ -75,9 +75,10 @@ Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev →
 ## Limitações conhecidas
 
 - O usuário confirmou o patch fixo no jogo; a saída direta do HTML ainda precisa ser confirmada no jogo.
-- Medido no interior `24_gt` (2026 Facelift robust/dynamic/progressive). Outros interiores mudam a posição.
+- Só o interior `24_gt` do FH5 (2026 Facelift, cabine média) foi confirmado no jogo. Os outros cinco interiores do FH5 (cabines alta e baixa 2026 e os três de 2021) foram medidos e passam nos testes estruturais, mas **ainda não foram testados no jogo**.
+- FH5 com **volante à direita (UK)**: essas cabines usam modelos do jogo base (`vehicle/truck/volvo_fh_2021/interior/uk/gt|gt_xl|slp`), que **não estão no pack**; o adesivo não aparece nelas.
 - O mod fixo substitui o interior do caminhão: funciona só com o pack do caminhão correspondente ativo antes dele.
-- Suportados: Volvo FH5 (`24_gt`) e Scania NTG (cabines normal e super). Volvo FH3/FH4 ficam para outra etapa (o pack não traz a cabine).
+- Suportados: Volvo FH5 (seis interiores: 2026 Facelift e 2021, cabines baixa, média e alta) e Scania NTG (cabines normal e super). Volvo FH3/FH4 ficam para outra etapa (o pack não traz a cabine).
 - A posição do olho do motorista (câmera) foi estimada; se a real for diferente, o adesivo pode parecer esticado na rampa.
 - Um adesivo por vez: gerar outro substitui o anterior.
 
@@ -85,7 +86,6 @@ Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev →
 
 - Testar no jogo arquivos gerados com diferentes usuários e opções visuais.
 - Versão para o site (gerador online).
-- Suporte a outros interiores do FH5.
 - Volvo FH3/FH4: exige os arquivos de cabine do jogo; avaliar acessório de loja (sem copiar a cabine).
 
 ## Créditos e avisos
