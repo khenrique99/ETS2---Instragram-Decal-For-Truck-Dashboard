@@ -16,7 +16,7 @@ const lv = C.mipChain(img.data, 1024, 256)[2], icon = { rgba: lv.data, w: lv.w, 
 const opts = { width: +wmm / 1000, xoff: +xmm / 1000, yfrac: +hpct / 100 };
 
 const truck = JSON.parse(fs.readFileSync(path.join(truckDir, 'truck.json'), 'utf8'));
-const interiors = truck.interiors.map(it => ({ pmgPath: it.pmg, pmdPath: it.pmd, pmg: read(it.file + '.pmg'), pmd: read(it.file + '.pmd'), patch: it.patch, band: it.band }));
+const interiors = truck.interiors.map(it => ({ pmgPath: it.pmg, pmdPath: it.pmd, pmg: read(it.file + '.pmg'), pmd: read(it.file + '.pmd'), part: it.part, patch: it.patch, band: it.band }));
 const files = C.buildTruckModFiles(truck, interiors, img.data, 1024, 256, handle, icon, opts);
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, Buffer.from(C.makeZip(files)));

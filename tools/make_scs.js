@@ -1,7 +1,7 @@
 // Gera o .scs pelo mesmo núcleo do gerador.html. Uso: node make_scs.js <sticker.png 1024x256> <saida.scs> <usuario> [largura_mm] [x_mm] [altura_%]
 const fs = require('fs'), path = require('path');
 const { decodePNG } = require('./png.js');
-const TRUCK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'trucks', 'volvo_fh5', 'truck.json'), 'utf8')), PATCH = TRUCK.interiors[0].patch, BAND = TRUCK.band;   // medição do FH5
+const TRUCK = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'trucks', 'volvo_fh5', 'truck.json'), 'utf8')), PATCH = TRUCK.patch, BAND = TRUCK.band;   // medição do FH5
 const html = fs.readFileSync(path.join(__dirname, '..', 'gerador.html'), 'utf8');
 const m = { exports: {} }; new Function('module', html.match(/<script id="core">([\s\S]*?)<\/script>/)[1])(m); const C = m.exports;
 

@@ -335,8 +335,9 @@ function mergeFixedPmd(basePmd, newMaterial) {
   writeI32(output, 4, mats + 1); writeI32(output, 12, pieces + 1); writeI32(output, 32, newBlock); writeI32(output, 60, newData);
   return output;
 }
-/* truck: { part, hookup, label, readme[], patch?, band? }; interiors: [{ pmgPath, pmdPath, pmg, pmd, patch?, band? }].
-   Cada interior pode ter a própria medição (patch/band), pois cabines diferentes têm painéis diferentes; sem ela vale a do caminhão. */
+/* truck: { part, hookup, label, readme[], patch?, band? }; interiors: [{ pmgPath, pmdPath, pmg, pmd, part?, patch?, band? }].
+   Cada interior pode ter a própria medição (patch/band) e a própria parte alvo (part), pois cabines diferentes têm painéis diferentes;
+   sem elas valem as do caminhão. */
 function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {}) {
   handle = cleanHandle(handle);
   if (!handle) throw new Error('Digite um usuário válido.');
@@ -352,7 +353,6 @@ function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {
     if (!file) throw new Error('Arquivo gerado ausente: ' + path);
     return file.data;
   };
-  const target = { part: truck.part, hookup: truck.hookup };
   const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "0.3"',
     '	display_name: "Insta Sticker ' + truck.label + ' (fixo) - @' + handle + '"', '	author: "Insta Sticker Generator"',
     '	description_file: "readme.txt"', '	mp_mod_optional: true', '}', '}']);
@@ -365,6 +365,7 @@ function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {
     const generated = generate(it);
     shared = shared || generated;
     const stickerPmg = pick(generated, MOD_DIR + '/insta_tag.pmg'), material = materialPathFromPmd(pick(generated, MOD_DIR + '/insta_tag.pmd'), 0);
+    const target = { part: it.part || truck.part, hookup: truck.hookup };   // cada interior pode ter a sua parte alvo (nomes mudam entre gerações da cabine)
     files.push({ name: it.pmgPath, data: mergeFixedPmg(it.pmg, stickerPmg, it.pmd, readI32(it.pmd, 4), target) });
     files.push({ name: it.pmdPath, data: mergeFixedPmd(it.pmd, material) });
   }
