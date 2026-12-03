@@ -550,7 +550,7 @@ function buildModFiles(rgba, w, h, handle, icon, opts = {}) {
   const storage = CRLF(['SiiNunit', '{', '@include "addon_hookups/' + HOOKUP_ID + '.sii"', '}']);
   const hookup = CRLF(['accessory_hookup_int_data : ' + HOOKUP_ID + '.addon_hookup', '{', '\tname: "Instagram @' + handle + ' (volante)"', '\ticon: "' + ICON_NAME + '"', '\tpart_type: aftermarket',
     '\tmodel: "/' + MOD_DIR + '/insta_tag.pmd"', '\tsuitable_for[]: "set_dashbrd"', '\tprice: 100', '\tunlock: 0', '}']);
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .' + MOD_ID + ' {', '\tpackage_version: "0.3"', '\tdisplay_name: "[BASE - NAO ATIVAR] Insta Sticker FH5 - @' + handle + '"',
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .' + MOD_ID + ' {', '\tpackage_version: "1.0"', '\tdisplay_name: "[BASE - NAO ATIVAR] Insta Sticker FH5 - @' + handle + '"',
     '\tauthor: "Insta Sticker Generator"', '\tdescription_file: "readme.txt"', '\tmp_mod_optional: true', '}', '}']);
   const readme = CRLF(['ARQUIVO-BASE: nao ative este SCS no jogo.',
     'Use tools\\build_fixed_interior.ps1 para integrar o adesivo ao interior 24_gt e criar o mod fixo.',
@@ -768,7 +768,7 @@ function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {
     if (!file) throw new Error('Arquivo gerado ausente: ' + path);
     return file.data;
   };
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "0.3"',
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "1.0"',
     '	display_name: "Insta Sticker ' + truck.label + ' (fixo) - @' + handle + '"', '	author: "Insta Sticker Generator"',
     '	description_file: "readme.txt"', '	mp_mod_optional: true', '}', '}']);
   const files = [
