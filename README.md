@@ -29,7 +29,7 @@ Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) 
 | `tools/extract_truck.js` · `make_fixed.js` | Uso de desenvolvimento: extrai os interiores do pack para `trucks/<id>/` (ignorados pelo Git) · gera o mod pela linha de comando. |
 | `tools/pmgread.js` / `pmgwrite.js` | Leitor e escritor de `.pmg` v0x15 / `.pmd` v4. |
 | `tools/render.js` | Renderizador de teste da cabine com o adesivo (PNG). |
-| `tools/test_mod.js`, `test_pmgwrite.js` | Testes de ponta a ponta (precisam do pack — ver [`docs/ENGINEERING.md`](docs/ENGINEERING.md)). |
+| `tools/test_mod.js`, `test_pmgwrite.js` | Testes de ponta a ponta (precisam do pack — ver [`docs/ENGINEERING.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/ENGINEERING.md)). |
 
 O adesivo é uma malha curva projetada a partir do olho do motorista para a capa da coluna de direção. O mapa foi medido
 no interior `24_gt` do FH5 (2026 Facelift robust, dynamic e progressive) e conferido nos outros cinco interiores do pack do FH5: `24_gt_xl`, `24_slp`, `gt`, `gt_xl` e `slp` (mesma superfície, diferença máxima de 0,02 mm).
@@ -45,19 +45,21 @@ node tools/make_scs.js tools/sticker_b.png dist/Insta_Sticker_ArquivoBase_usuari
 ```
 
 Os testes e a renderização leem o interior do FH5 **de dentro do pack do Tonho Nunes**, que **não** faz parte deste
-repositório. Os passos estão em [`docs/ENGINEERING.md`](docs/ENGINEERING.md#como-rodar-os-testes).
+repositório. Os passos estão em [`docs/ENGINEERING.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/ENGINEERING.md#como-rodar-os-testes).
 
 ## Documentação
 
+Estes documentos ficam no repositório do GitHub (o zip da release traz só este README e o `CREDITS.md`).
+
 | Documento | Assunto |
 |---|---|
-| [`docs/NEXT-SITE.md`](docs/NEXT-SITE.md) | Guia para levar o gerador ao site (Next.js/React): dados, núcleo, interface, segurança e testes de aceitação. |
-| [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | Arquitetura, fluxo de branches, definição de pronto, versionamento, decisões e dívidas. |
-| [`docs/CLEAN_CODE.md`](docs/CLEAN_CODE.md) | Regras de código, nomes, erros, testes, commits e checklist de revisão. |
-| [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Tempos e tamanhos medidos, orçamentos, regras e como medir. |
-| [`docs/TESTE-NO-JOGO.md`](docs/TESTE-NO-JOGO.md) · [`docs/TESTING-IN-GAME.md`](docs/TESTING-IN-GAME.md) | Roteiro de teste no jogo (pt-BR / en): itens, o que enviar se falhar e pistas rápidas. |
-| [`SECURITY.md`](SECURITY.md) | Modelo de ameaça, controles em vigor, lacunas conhecidas e como reportar. |
-| [`CHANGELOG.md`](CHANGELOG.md) | Histórico de mudanças (Keep a Changelog, pt-BR/en). |
+| [`docs/NEXT-SITE.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/NEXT-SITE.md) | Guia para levar o gerador ao site (Next.js/React): dados, núcleo, interface, segurança e testes de aceitação. |
+| [`docs/ENGINEERING.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/ENGINEERING.md) | Arquitetura, fluxo de branches, definição de pronto, versionamento, decisões e dívidas. |
+| [`docs/CLEAN_CODE.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/CLEAN_CODE.md) | Regras de código, nomes, erros, testes, commits e checklist de revisão. |
+| [`docs/PERFORMANCE.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/PERFORMANCE.md) | Tempos e tamanhos medidos, orçamentos, regras e como medir. |
+| [`docs/TESTE-NO-JOGO.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/TESTE-NO-JOGO.md) · [`docs/TESTING-IN-GAME.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/TESTING-IN-GAME.md) | Roteiro de teste no jogo (pt-BR / en): itens, o que enviar se falhar e pistas rápidas. |
+| [`SECURITY.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/SECURITY.md) | Modelo de ameaça, controles em vigor, lacunas conhecidas e como reportar. |
+| [`CHANGELOG.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/CHANGELOG.md) | Histórico de mudanças (Keep a Changelog, pt-BR/en). |
 | [`CREDITS.md`](CREDITS.md) | Créditos e avisos sobre conteúdo de terceiros. |
 
 ## Branches e releases
@@ -70,7 +72,7 @@ repositório. Os passos estão em [`docs/ENGINEERING.md`](docs/ENGINEERING.md#co
 
 Não há branch `release`: as versões saem como **tags** no formato `vX.Y.Z+ets2.A.B` (versão do gerador + versão do ETS2 em que foi testado),
 com a *release* correspondente no GitHub. Ainda **não há nenhuma tag ou release publicada**.
-Histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md). A promoção `dev → main` (e a tag) é feita por [`scripts/promote-to-main.ps1`](scripts/promote-to-main.ps1).
+Histórico de mudanças em [`CHANGELOG.md`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/CHANGELOG.md). A promoção `dev → main` (e a tag) é feita por [`scripts/promote-to-main.ps1`](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/scripts/promote-to-main.ps1).
 
 ## Limitações conhecidas
 
