@@ -27,8 +27,8 @@
 - Preview on push to the working branch: no
 - Checks before PR: `node tools/build_gerador.js` and the two tests above (when the pack is available)
 - Auto chain after /feature and /fix: stop (commit and push only when the user asks)
-- Release mechanism: none automatic; tag `vX.Y.Z+ets2.A.B` created by the promote script, only for in-game tested work
-- Last tag: v0.3.0-beta+ets2.1.62 (pre-release)
+- Release mechanism: none automatic; manual with the `release-standard` skill (`scripts/build.ps1` -> `scripts/publish-release.ps1`, version in `VERSION`); tag `vX.Y.Z+ets2.A.B.x` created by the promote script, only for in-game tested work
+- Last tag: v1.0.0+ets2.1.62 (stable; old tags have no `.x` and stay as they are; the standard applies from the next release)
 - Commit format: override: Conventional Commits in Portuguese with the project scopes; non-automatic releases (see local.md)
 - Deploy line in commits: no
 

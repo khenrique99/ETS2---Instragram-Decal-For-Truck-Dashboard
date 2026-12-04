@@ -18,6 +18,10 @@ Versão atual **1.0.0** (ETS2 1.62). No jogo, só o interior `24_gt` do FH5 foi 
 
 - `tools/map_original_trucks.js`: inventário dos interiores dos saves e dos packs `.scs` (lê o `model:` do `.sii`, lista os packs que têm o `.pmg/.pmd` e marca o que o projeto já cobre ou falta medir). Novo leitor `tools/packfs.js` (HashFS v1 e ZIP; HashFS v2 só é detectado). Acha as pastas sozinho ou por `--docs/--game/--mods/--pack`. / Interior inventory of saves and `.scs` packs (reads the `.sii` `model:`, lists the packs holding the `.pmg/.pmd`, flags what the project covers or still needs measuring). New reader `tools/packfs.js` (HashFS v1 and ZIP; HashFS v2 is only detected). Finds folders on its own or via `--docs/--game/--mods/--pack`.
 
+### Padronizado / Standardized
+
+- **Padrão de release do site** (skill `release-standard`): tag `v<versão>+ets2.<jogo>` com o jogo em `major.minor.x`, título `Instagram Decal <versão> — ETS2 <jogo>`, um único `InstagramDecal-v<versão>-ETS2-<jogo>-plugins.zip` (gerador, medidas e servidor local; sem packs), status Atual/Experimental e notas bilíngues (modelo em `docs/release-notes-TEMPLATE.md`). Novos: `VERSION` (fonte da versão), `scripts/build.ps1` e `scripts/publish-release.ps1`; `scripts/promote-to-main.ps1` agora exige `-Game` no formato `A.B.x`. As releases e tags antigas ficam como estão. / Site release standard (`release-standard` skill): tag `v<version>+ets2.<game>` with the game as `major.minor.x`, one generator zip, Current/Experimental status and bilingual notes. Old releases and tags stay as they are.
+
 ## [1.0.0] - 2026-12-03 (ETS2 1.62)
 
 ### Adicionado / Added

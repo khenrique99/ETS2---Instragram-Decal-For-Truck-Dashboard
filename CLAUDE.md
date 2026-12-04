@@ -23,13 +23,13 @@ Projetos irmãos (mesmo padrão de branches, releases e documentação): `ETS2--
 ### 1.2 Branches
 | Branch | Uso |
 |---|---|
-| `main` | Estável, só recebe promoções da `dev`. **Nunca** contém `CLAUDE.md` nem `.claude/`. Cada promoção vira a tag `vX.Y.Z+ets2.A.B` (sem tag simples). |
+| `main` | Estável, só recebe promoções da `dev`. **Nunca** contém `CLAUDE.md` nem `.claude/`. Cada promoção vira a tag `vX.Y.Z+ets2.A.B.x` (sem tag simples). |
 | `dev` | Integração. Onde ficam `CLAUDE.md` e `.claude/`. Todo trabalho parte daqui. |
 | `feature/<nome>` / `fix/<nome>` | Trabalho novo / correção, a partir da `dev`. |
 
 - **Não existe branch `release`.** "Release" é a **tag** + a *release* do GitHub (ver 1.4).
 - Nunca commitar direto na `main`. Nunca `push --force` na `main` ou na `dev`.
-- Promover `dev → main` **somente** com `scripts/promote-to-main.ps1 [-Version X.Y.Z -Game A.B] [-Push]` (tira os arquivos do Claude, cria o commit `chore(release): …`
+- Promover `dev → main` **somente** com `scripts/promote-to-main.ps1 [-Version X.Y.Z -Game A.B.x] [-Push]` (tira os arquivos do Claude, cria o commit `chore(release): …`
   e a tag; resolve sozinho conflito só nesses arquivos e aborta em qualquer outro). Baseado no script do `ETS2---Airbrake-Audio`; testado em clone descartável.
 
 ### 1.3 Mensagens de commit — Conventional Commits
@@ -39,13 +39,13 @@ Tipos: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `build`, `ci`, `chore`
 Escopos: `core` (DDS/ZIP), `model` (PMG/PMD/malha), `ui` (gerador.html), `tools`, `build`, `docs`.
 
 ### 1.4 Versionamento e releases
-- SemVer; versões `0.x` podem mudar sem aviso. **Fonte única da versão:** o `package_version` do `manifest.sii` em `tools/core_model.js`
-  (hoje `"1.0"`). Atualizar também o `CHANGELOG.md` (seção `Unreleased` em todo PR para a `dev`; vira `[X.Y.Z]` na promoção).
-- **Tag da release = `v<versão do gerador>+ets2.<versão do jogo>`**, ex.: `v0.3.0+ets2.1.62` (usar a versão do ETS2 **em que foi testado**).
-  Release nova para outra versão do jogo = nova tag com o mesmo gerador ou gerador novo.
-- Pré-lançamento (beta/experimental): sufixo na versão (`v0.3.0-beta+ets2.1.62`) **na `dev`**, marcado como *pre-release* no GitHub; a `main` fica na estável.
-- Fluxo: PR na `dev` → teste no jogo ([`docs/TESTE-NO-JOGO.md`](docs/TESTE-NO-JOGO.md)) → `scripts/promote-to-main.ps1 -Version X.Y.Z -Game A.B -Push` (merge + tag na `main`) → *release* do GitHub com notas em pt-BR e inglês
-  (compatibilidade, instalação, arquivos, novidades).
+- SemVer; versões `0.x` podem mudar sem aviso. **Fonte da versão:** o arquivo `VERSION` (uma linha, `X.Y.Z` ou `X.Y.Z-experimental`); o major.minor dele precisa ser igual ao `package_version` do `manifest.sii` em `tools/core_model.js`
+  (hoje `"1.0"`), o que o `scripts/build.ps1` confere. Atualizar também o `CHANGELOG.md` (seção `Unreleased` em todo PR para a `dev`; vira `[X.Y.Z]` na promoção).
+- **Tag da release = `v<versão>+ets2.<jogo>`**, com o jogo em `major.minor.x` (o **`.x` é obrigatório**), ex.: `v1.0.1+ets2.1.62.x` (usar a versão do ETS2 **em que foi testado**).
+  Release nova para outra versão do jogo = nova tag com o mesmo gerador ou gerador novo. As tags antigas sem `.x` (`v1.0.0+ets2.1.62`, `v0.3.0-beta+ets2.1.62`) ficam como estão: nunca renomear nem apagar tag ou asset publicado.
+- Pré-lançamento: versão `X.Y.Z-experimental` (único sufixo aceito; tag `v1.1.0-experimental+ets2.1.62.x`) **na `dev`**, publicado com `-Branch dev` como *pre-release* (status Experimental); a `main` fica na estável.
+- Fluxo: PR na `dev` → teste no jogo ([`docs/TESTE-NO-JOGO.md`](docs/TESTE-NO-JOGO.md)) → `scripts/promote-to-main.ps1 -Version X.Y.Z -Game A.B.x -Push` (merge + tag na `main`) → `scripts/build.ps1` na `main` → `scripts/publish-release.ps1 -Game A.B.x -NotesFile docs\release-notes-X.Y.Z.md`
+  (padrão do site: título `Instagram Decal <versão> — ETS2 <jogo>`, um único zip `InstagramDecal-v<versão>-ETS2-<jogo>-plugins.zip`, status Atual/Experimental só pelo *pre-release*, nunca escrito na release, e notas bilíngues do modelo `docs/release-notes-TEMPLATE.md`; detalhes na skill `release-standard`).
 - **Só se cria tag/release de algo testado dentro do jogo.** Enquanto nada foi testado, não há tag.
 
 ### 1.5 Escopo e segurança
@@ -151,4 +151,4 @@ tools/       build, leitura/escrita de modelos, render e testes (offline)
 @.claude/project.md
 
 Em conflito entre o kit e este arquivo, **valem as seções 1 a 5 deste `CLAUDE.md`** e `.claude/stacks/local.md` (nunca editar arquivo do kit; ele é sobrescrito na atualização).
-Resumo dos desvios: sem cadeia automática (commit e push só quando o Kelvin pedir), sem release automático (`/release` e `/pr` não se aplicam), comentários e mensagens em pt-BR.
+Resumo dos desvios: sem cadeia automática (commit e push só quando o Kelvin pedir), sem release automático (`/release` e `/pr` não se aplicam; releases pela skill `release-standard`), comentários e mensagens em pt-BR.
