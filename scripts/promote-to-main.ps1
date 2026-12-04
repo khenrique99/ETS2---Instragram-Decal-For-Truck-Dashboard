@@ -5,8 +5,8 @@
 .DESCRIPTION
   CLAUDE.md e a pasta .claude/ existem somente na dev. Este script faz o merge
   dev -> main, remove esses arquivos do resultado e cria o commit de merge.
-  Com -Version cria a tag v<versao>+ets2.<jogo> (mesmo padrao do Airbrake Audio e do Trailer Control;
-  sem tag simples vX.Y.Z). Betas: -Version 0.3.0-beta (a tag de beta deve ficar na dev, nao na main).
+  Com -Version cria a tag v<versao>+ets2.<jogo> (padrao de releases do Kelvin, skill release-standard; jogo = major.minor.x;
+  sem tag simples vX.Y.Z). Experimental (X.Y.Z-experimental) nao passa pela main: sai da dev com scripts/publish-release.ps1 -Branch dev.
 
   Diferencas em relacao ao script do Airbrake Audio:
    - se so houver conflito nos arquivos do Claude (modify/delete, comum quando o CLAUDE.md mudou na dev),
@@ -16,8 +16,8 @@
 
 .EXAMPLE
   ./scripts/promote-to-main.ps1                                  # so promove (sem tag)
-  ./scripts/promote-to-main.ps1 -Version 0.3.0 -Game 1.62        # promove e cria a tag v0.3.0+ets2.1.62
-  ./scripts/promote-to-main.ps1 -Version 0.3.0 -Game 1.62 -Push  # tambem envia main e a tag
+  ./scripts/promote-to-main.ps1 -Version 1.0.1 -Game 1.62.x        # promove e cria a tag v1.0.1+ets2.1.62.x
+  ./scripts/promote-to-main.ps1 -Version 1.0.1 -Game 1.62.x -Push # tambem envia main e a tag
 #>
 param(
     [string]$Version,
@@ -26,10 +26,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($Version -and -not $Game) { throw 'Informe -Game (versao do jogo, ex.: 1.62) junto com -Version.' }
+if ($Version -and -not $Game) { throw 'Informe -Game (versao do jogo, ex.: 1.62.x) junto com -Version.' }
 if ($Game -and -not $Version) { throw 'Informe -Version junto com -Game.' }
-if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Versao invalida: '$Version' (use X.Y.Z, ex.: 0.3.0)." }
-if ($Game -and $Game -notmatch '^\d+\.\d+(\.\d+)?$') { throw "Versao do jogo invalida: '$Game' (use A.B, ex.: 1.62)." }
+if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+$') { throw "Versao invalida: '$Version' (use X.Y.Z sem sufixo; experimental nao passa pela main)." }
+if ($Game -and $Game -notmatch '^\d+\.\d+\.x$') { throw "Versao do jogo invalida: '$Game' (use major.minor.x, ex.: 1.62.x)." }
 $ClaudePaths = @('CLAUDE.md', '.claude')
 
 function Invoke-Git {
