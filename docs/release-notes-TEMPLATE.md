@@ -43,7 +43,7 @@ O pack é lido **só no seu navegador** e nada é enviado.
 
 | Arquivo | Para quê |
 |---|---|
-| `InstagramDecal-v<VERSAO>-ETS2-<JOGO>-plugins.zip` | o gerador (`gerador.html`), as medidas dos caminhões, o servidor local e a documentação. **Não** inclui o mod pronto nem arquivos de packs de terceiros: o `.scs` é gerado no seu computador |
+| `InstagramDecal-v<VERSAO>-ETS2-<JOGO>-plugins.zip` | o gerador (`gerador.html`), as medidas dos caminhões, o servidor local e o README. **Não** inclui o mod pronto nem arquivos de packs de terceiros: o `.scs` é gerado no seu computador |
 
 ### Limitações
 
@@ -83,7 +83,7 @@ The pack is read **only in your browser** and nothing is sent.
 
 | File | Purpose |
 |---|---|
-| `InstagramDecal-v<VERSAO>-ETS2-<JOGO>-plugins.zip` | the generator (`gerador.html`), the truck measurements, the local server and the docs. It does **not** include the ready-made mod or third-party pack files: the `.scs` is generated on your computer |
+| `InstagramDecal-v<VERSAO>-ETS2-<JOGO>-plugins.zip` | the generator (`gerador.html`), the truck measurements, the local server and the README. It does **not** include the ready-made mod or third-party pack files: the `.scs` is generated on your computer |
 
 ### Limitations
 
