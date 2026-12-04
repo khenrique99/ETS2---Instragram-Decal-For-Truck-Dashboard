@@ -38,11 +38,11 @@ Mesmo padrão dos projetos irmãos (`ETS2---Airbrake-Audio`, `ETS2---Trailer-Con
 | `dev` | Integração; onde ficam os arquivos de contexto/configuração locais. | Todo trabalho parte daqui. Nunca `push --force`. |
 | `feature/<nome>` · `fix/<nome>` | Trabalho novo · correção. | Saem da `dev` e voltam por PR para a `dev`. |
 
-**Release = tag `v<versão do gerador>+ets2.<versão do jogo>`** (ex.: `v0.3.0+ets2.1.62`), criada na `main` após a promoção `dev → main`.
-Betas levam sufixo (`v0.3.0-beta+ets2.1.62`), ficam na `dev` e saem como *pre-release* no GitHub.
+**Release = tag `v<versão do gerador>+ets2.<jogo>`**, com o jogo em `major.minor.x` (ex.: `v1.0.1+ets2.1.62.x`), criada na `main` após a promoção `dev → main`.
+Pré-lançamentos levam o sufixo `-experimental` (`v1.1.0-experimental+ets2.1.62.x`), ficam na `dev` e saem como *pre-release* no GitHub. Padrão completo na skill `release-standard`.
 
 ```
-feature/x ─► dev ──(promoção sem arquivos locais)──► main ──► tag vX.Y.Z+ets2.A.B ──► release do GitHub
+feature/x ─► dev ──(promoção sem arquivos locais)──► main ──► tag vX.Y.Z+ets2.A.B.x ──► release do GitHub
 ```
 
 Só se promove e se cria tag de algo **testado dentro do jogo** (roteiro: [`TESTE-NO-JOGO.md`](TESTE-NO-JOGO.md)). Enquanto nada foi testado, `main` fica parada e não há tag.

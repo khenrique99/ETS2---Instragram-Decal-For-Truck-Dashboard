@@ -14,26 +14,23 @@ Versão atual **1.0.0** (ETS2 1.62). No jogo, só o interior `24_gt` do FH5 foi 
 
 ## [Unreleased]
 
-### Adicionado / Added
-
-- `tools/map_original_trucks.js`: inventário dos interiores dos saves e dos packs `.scs` (lê o `model:` do `.sii`, lista os packs que têm o `.pmg/.pmd` e marca o que o projeto já cobre ou falta medir). Novo leitor `tools/packfs.js` (HashFS v1 e ZIP; HashFS v2 só é detectado). Acha as pastas sozinho ou por `--docs/--game/--mods/--pack`. / Interior inventory of saves and `.scs` packs (reads the `.sii` `model:`, lists the packs holding the `.pmg/.pmd`, flags what the project covers or still needs measuring). New reader `tools/packfs.js` (HashFS v1 and ZIP; HashFS v2 is only detected). Finds folders on its own or via `--docs/--game/--mods/--pack`.
-
-### Padronizado / Standardized
-
-- **Padrão de release do site** (skill `release-standard`): tag `v<versão>+ets2.<jogo>` com o jogo em `major.minor.x`, título `Instagram Decal <versão> — ETS2 <jogo>`, um único `InstagramDecal-v<versão>-ETS2-<jogo>-plugins.zip` (gerador, medidas e servidor local; sem packs), status Atual/Experimental e notas bilíngues (modelo em `docs/release-notes-TEMPLATE.md`). Novos: `VERSION` (fonte da versão), `scripts/build.ps1` e `scripts/publish-release.ps1`; `scripts/promote-to-main.ps1` agora exige `-Game` no formato `A.B.x`. As releases e tags antigas ficam como estão. / Site release standard (`release-standard` skill): tag `v<version>+ets2.<game>` with the game as `major.minor.x`, one generator zip, Current/Experimental status and bilingual notes. Old releases and tags stay as they are.
-
-## [1.0.0] - 2026-12-03 (ETS2 1.62)
+## [1.0.0] - 2026-12-03 (ETS2 1.62.x)
 
 ### Adicionado / Added
 
 - **Volvo FH5: todos os interiores do pack** (`24_gt_xl`, `24_slp`, `gt`, `gt_xl`, `slp`, além do `24_gt`). Cada um foi medido separadamente e deu o mesmo mapa de projeção do `24_gt` (diferença máxima de 0,02 mm), então `truck.json` guarda uma medição só (`patch`) e cada interior indica a sua parte alvo (`part_24` nos de 2026, `part` nos de 2021). O mod gerado passa a trazer 6 interiores (≈ 33 MB). **Só o `24_gt` foi confirmado no jogo; os outros cinco ainda não foram testados no jogo.**
   / **Volvo FH5: every interior in the pack** (`24_gt_xl`, `24_slp`, `gt`, `gt_xl`, `slp`, plus `24_gt`). Each was measured separately and gave the same projection map as `24_gt` (max difference 0.02 mm), so `truck.json` holds a single measurement (`patch`) and each interior names its target part (`part_24` for 2026, `part` for 2021). The generated mod now carries 6 interiors (≈ 33 MB). **Only `24_gt` was confirmed in-game; the other five have not been tested in-game yet.**
 - `tools/test_truck.js`: teste estrutural do mod por interior (peças originais idênticas, +1 peça na parte alvo, material novo em todos os looks do PMD, adesivo assentado no painel). / `tools/test_truck.js`: per-interior structural test of the mod (original pieces identical, +1 piece in the target part, new material in every PMD look, decal seated on the panel).
+- `tools/map_original_trucks.js`: inventário dos interiores dos saves e dos packs `.scs` (lê o `model:` do `.sii`, lista os packs que têm o `.pmg/.pmd` e marca o que o projeto já cobre ou falta medir). Novo leitor `tools/packfs.js` (HashFS v1 e ZIP; HashFS v2 só é detectado). Acha as pastas sozinho ou por `--docs/--game/--mods/--pack`. / Interior inventory of saves and `.scs` packs (reads the `.sii` `model:`, lists the packs holding the `.pmg/.pmd`, flags what the project covers or still needs measuring). New reader `tools/packfs.js` (HashFS v1 and ZIP; HashFS v2 is only detected). Finds folders on its own or via `--docs/--game/--mods/--pack`.
 
 ### Alterado / Changed
 
 - `package_version` do mod fixo: `1.0`. / Fixed mod `package_version`: `1.0`.
 - `truck.json` aceita `part` por interior (`it.part || truck.part`) e `patch` no nível do caminhão; `tools/test_mod.js` e `tools/make_scs.js` leem `TRUCK.patch`. / `truck.json` accepts a per-interior `part` and a truck-level `patch`; `tools/test_mod.js` and `tools/make_scs.js` read `TRUCK.patch`.
+
+### Padronizado / Standardized
+
+- **Padrão de release do site** (skill `release-standard`): tag `v<versão>+ets2.<jogo>` com o jogo em `major.minor.x`, título `Instagram Decal <versão> — ETS2 <jogo>`, um único `InstagramDecal-v<versão>-ETS2-<jogo>-plugins.zip` (gerador, medidas e servidor local; sem packs), status Atual/Experimental e notas bilíngues (modelo em `docs/release-notes-TEMPLATE.md`). Novos: `VERSION` (fonte da versão), `scripts/build.ps1` e `scripts/publish-release.ps1`; `scripts/promote-to-main.ps1` agora exige `-Game` no formato `A.B.x`. As releases e tags antigas (sem `.x`) foram apagadas e a 1.0.0 foi republicada no padrão (`v1.0.0+ets2.1.62.x`). / Site release standard (`release-standard` skill): tag `v<version>+ets2.<game>` with the game as `major.minor.x`, one generator zip, Current/Experimental status and bilingual notes. The old releases and tags (without `.x`) were deleted and 1.0.0 was republished in the standard (`v1.0.0+ets2.1.62.x`).
 
 ### Limitações conhecidas / Known limitations
 
