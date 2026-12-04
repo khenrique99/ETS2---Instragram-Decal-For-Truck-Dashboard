@@ -34,6 +34,22 @@ node tools/extract_truck.js "C:\caminho\Pack Acessorios dos Volvo_FH5.scs" truck
 node tools/make_fixed.js trucks/volvo_fh5 tools/sticker_b.png dist/teste.scs usuario 140 0 100   # gera o mod pela linha de comando
 ```
 
+## Inventário de interiores (`tools/map_original_trucks.js`)
+
+Lista todos os interiores que existem nos saves e nos `.scs` instalados, o `model:` real de cada um e se o projeto já cobre (`coveredBy`) ou se falta medir (`pending`). Só lê; escreve apenas o relatório em `dist/original-truck-interiors.json` (git-ignorado).
+
+```powershell
+node tools/map_original_trucks.js                                   # acha sozinho Documentos, jogo (Steam) e trucks/*/*.scs
+node tools/map_original_trucks.js --docs "D:\Docs\Euro Truck Simulator 2" --game "D:\Steam\steamapps\common\Euro Truck Simulator 2"
+node tools/map_original_trucks.js --pack "C:\caminho\outro_pack.scs" --no-scan   # só o que os saves citam
+```
+
+- Também aceita `ETS2_DOCS_DIR` e `ETS2_GAME_DIR`. Lê HashFS v1 (packs do Tonho) e ZIP (mods comuns); o leitor está em `tools/packfs.js`.
+- **Estado em 2026-12-04** (packs locais: FH5, Scania NTG, FH3/FH4): os 8 modelos dos interiores do Tonho (FH5 ×6, Scania ×2) saem `coveredBy`; falta o jogo base. `model-not-found` = `volvo_fh16_2009/.../cab_ab`, `cab_c`, `volvo_fh16_2012/.../gt`, `gt_xl`, `slp` (FH3/FH4) e `volvo_fh_2021/interior/uk/{gt,gt_xl,slp}` (FH5 UK): estão no `vehicle.scs` do jogo base.
+- **Limitação principal:** os `.scs` do jogo base atual (`def.scs`, `vehicle.scs`…) são **HashFS v2** (tabela de entradas e metadados comprimidos). A ferramenta os detecta e avisa (`supported: false`), mas ainda **não os lê**. Falta escrever o leitor v2 em `tools/packfs.js` (só leitura: tabela de entradas → metadados → dados) e testá-lo com os arquivos reais; nada foi testado com v2 neste repositório.
+- Saves em formato binário/criptografado (`ScsC`, `3nK`) são ignorados com aviso; no `config.cfg` use `uset g_save_format "2"` e salve de novo.
+- O relatório mostra o `.sii` de cada interior (`definitions`, em ordem de carga; o último vence), o `.pmg/.pmd` (`pmg`, `pmd`) e em quais packs eles estão (`pmgPacks`, `pmdPacks`).
+
 ## Novo caminhão
 
 1. Achar o caminho do interior dentro do pack (o HashFS só guarda hashes; os `.sii` do pack citam o `model:` do interior) e a parte visível em todas as variantes.

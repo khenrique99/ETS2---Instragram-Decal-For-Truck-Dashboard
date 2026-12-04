@@ -14,6 +14,10 @@ Versão atual **1.0.0** (ETS2 1.62). No jogo, só o interior `24_gt` do FH5 foi 
 
 ## [Unreleased]
 
+### Adicionado / Added
+
+- `tools/map_original_trucks.js`: inventário dos interiores dos saves e dos packs `.scs` (lê o `model:` do `.sii`, lista os packs que têm o `.pmg/.pmd` e marca o que o projeto já cobre ou falta medir). Novo leitor `tools/packfs.js` (HashFS v1 e ZIP; HashFS v2 só é detectado). Acha as pastas sozinho ou por `--docs/--game/--mods/--pack`. / Interior inventory of saves and `.scs` packs (reads the `.sii` `model:`, lists the packs holding the `.pmg/.pmd`, flags what the project covers or still needs measuring). New reader `tools/packfs.js` (HashFS v1 and ZIP; HashFS v2 is only detected). Finds folders on its own or via `--docs/--game/--mods/--pack`.
+
 ## [1.0.0] - 2026-12-03 (ETS2 1.62)
 
 ### Adicionado / Added
