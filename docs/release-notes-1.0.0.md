@@ -1,65 +1,85 @@
-# 1.0.0 (ETS2 1.62)
+**🇧🇷 Português** · [🇺🇸 English](#-english)
 
-## Português (pt-BR)
+## Instagram Decal 1.0.0 — ETS2 1.62.x
 
-Primeira versão estável. **No jogo, só o interior `24_gt` do FH5 foi confirmado.** Os demais interiores do FH5 e o Scania NTG passam nos testes automáticos, mas **ainda não foram testados no jogo** (roteiro em `docs/TESTE-NO-JOGO.md`).
+Primeira versão estável: um adesivo do Instagram (`@usuario`) fixo na coluna do volante, gerado no seu computador a partir do pack do caminhão que você já tem.
+
+### Mudanças
+- Adesivo do Instagram com texto, ícone, cores, tamanho e posição ajustáveis, fixo na coluna do volante do Volvo FH5 e do Scania NTG.
+- Volvo FH5: cobre os seis interiores do pack (2026 Facelift e 2021); no jogo, só o `24_gt` foi confirmado.
 
 ### Compatibilidade
-- Euro Truck Simulator 2 **1.62.x**.
-- **Volvo FH5** — *Pack Acessórios dos Volvos FH5* (Tonho Nunes): os **seis interiores do pack**, 2026 Facelift (`24_gt` média, `24_gt_xl` alta, `24_slp` baixa) e 2021 (`gt`, `gt_xl`, `slp`), em todas as variantes (robust, dynamic, progressive, fh16).
-- **Scania NTG** — *Scania NTG (Tonho Nunes)*, cabines normal e super.
-- **Não suportados:** Volvo FH3/FH4 (a cabine fica no jogo base, fora do pack) e FH5 com volante à direita (UK), que usa modelos do jogo base.
-- Você precisa **ter o pack do caminhão**: o gerador não o inclui.
+
+| | |
+|---|---|
+| Jogo | Euro Truck Simulator 2 **1.62.x** (Steam, 64 bits) |
+| Caminhões | Volvo FH5 e Scania NTG (packs do Tonho Nunes); você precisa **ter o pack** |
+| Navegador | Chrome ou Edge, com o Node instalado para abrir o gerador |
+
+Não suportados: Volvo FH3/FH4 (a cabine fica no jogo base, fora do pack) e FH5 com volante à direita (UK).
 
 ### Instalação
-1. Clone o repositório, rode `node tools/serve.js` e abra <http://localhost:8080/gerador.html> no Chrome ou Edge.
-2. Escolha o caminhão e **selecione o arquivo `.scs` do pack dele** (o gerador confere se é o pack certo). Digite o usuário, ajuste o visual e clique em **Gerar mod (.scs)**.
-3. Salve em `Documentos\Euro Truck Simulator 2\mod`.
-4. No Gerenciador de Mods, ative o pack do caminhão e, **depois dele**, `Insta_Sticker_Fixo_<caminhao>_<usuario>.scs`.
 
-O pack é lido **só no seu navegador** (apenas os arquivos do interior) e **nada é enviado**. O mod gerado contém uma cópia alterada dos interiores do seu pack e fica só no seu computador. O mod do FH5 tem ≈ 33 MB.
+1. Baixe **`InstagramDecal-v1.0.0-ETS2-1.62.x-plugins.zip`** (abaixo, em *Assets*) e extraia numa pasta.
+2. Nela, rode `node tools/serve.js` e abra <http://localhost:8080/gerador.html>.
+3. Escolha o caminhão e **selecione o arquivo `.scs` do pack dele**. Digite o usuário, ajuste o visual e clique em **Gerar mod (.scs)**.
+4. Salve em `Documentos\Euro Truck Simulator 2\mod` e, no Gerenciador de Mods, ative o pack do caminhão e, **depois dele**, o mod gerado.
+
+O pack é lido **só no seu navegador** e nada é enviado. Se o pack do caminhão for atualizado, gere o mod de novo.
 
 ### Arquivos
-Esta release **não inclui** o mod pronto nem arquivos dos packs de terceiros: o `.scs` é gerado na hora, no seu computador, a partir do código e das medidas do repositório e do seu pack.
 
-### Novidades
-- **FH5: todos os interiores do pack.** Cada um foi medido separadamente e deu o mesmo mapa de projeção do `24_gt` (diferença máxima de 0,02 mm); `truck.json` guarda uma medição só e cada interior indica a sua parte alvo.
-- `tools/test_truck.js`: teste estrutural do mod por interior (peças originais idênticas, +1 peça na parte alvo, material novo em todos os looks, adesivo assentado no painel).
-- `package_version` do mod: `1.0`.
+| Arquivo | Para quê |
+|---|---|
+| `InstagramDecal-v1.0.0-ETS2-1.62.x-plugins.zip` | o gerador (`gerador.html`), as medidas dos caminhões, o servidor local e a documentação. **Não** inclui o mod pronto nem arquivos de packs de terceiros: o `.scs` é gerado no seu computador |
 
 ### Limitações
-- Só o `24_gt` do FH5 foi confirmado no jogo; os outros cinco interiores do FH5 e o Scania NTG não foram testados no jogo.
-- Posição da câmera do motorista estimada.
-- Se o pack do caminhão for atualizado, gere o mod de novo (ele carrega uma cópia dos interiores).
 
-## English
+- Só o interior `24_gt` do FH5 foi confirmado no jogo. Os outros cinco interiores do FH5 e o Scania NTG passam nos testes automáticos, mas **ainda não foram testados no jogo**.
+- A posição da câmera do motorista é estimada.
 
-First stable version. **In-game, only the FH5 `24_gt` interior was confirmed.** The other FH5 interiors and the Scania NTG pass the automated tests but have **not been tested in-game** yet (script in `docs/TESTING-IN-GAME.md`).
+Roteiro de teste no jogo: [docs/TESTE-NO-JOGO.md](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/TESTE-NO-JOGO.md) · Problemas: abra uma [issue](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/issues).
+
+---
+
+## 🇺🇸 English
+
+## Instagram Decal 1.0.0 — ETS2 1.62.x
+
+First stable version: an Instagram (`@username`) decal fixed on the steering column, generated on your computer from the truck pack you already own.
+
+### Changes
+- Instagram decal with adjustable text, icon, colors, size and position, fixed on the steering column of the Volvo FH5 and the Scania NTG.
+- Volvo FH5: covers all six interiors in the pack (2026 Facelift and 2021); in-game, only `24_gt` was confirmed.
 
 ### Compatibility
-- Euro Truck Simulator 2 **1.62.x**.
-- **Volvo FH5** — *Pack Acessórios dos Volvos FH5* (Tonho Nunes): **all six interiors in the pack**, 2026 Facelift (`24_gt` mid, `24_gt_xl` high, `24_slp` low) and 2021 (`gt`, `gt_xl`, `slp`), in every variant (robust, dynamic, progressive, fh16).
-- **Scania NTG** — *Scania NTG (Tonho Nunes)*, normal and super cabs.
-- **Not supported:** Volvo FH3/FH4 (the cab lives in the base game, outside the pack) and right-hand-drive FH5 (UK), which uses base-game models.
-- You must **own the truck pack**: the generator does not include it.
 
-### Installation
-1. Clone the repository, run `node tools/serve.js` and open <http://localhost:8080/gerador.html> in Chrome or Edge.
-2. Pick the truck and **select its pack `.scs` file** (the generator checks it is the right pack). Enter the username, adjust the design and click **Gerar mod (.scs)**.
-3. Save it to `Documents\Euro Truck Simulator 2\mod`.
-4. In the Mod Manager, enable the truck pack and, **after it**, `Insta_Sticker_Fixo_<truck>_<username>.scs`.
+| | |
+|---|---|
+| Game | Euro Truck Simulator 2 **1.62.x** (Steam, 64-bit) |
+| Trucks | Volvo FH5 and Scania NTG (Tonho Nunes packs); you must **own the pack** |
+| Browser | Chrome or Edge, with Node installed to open the generator |
 
-The pack is read **only in your browser** (just the interior files) and **nothing is uploaded**. The generated mod holds a modified copy of your pack's interiors and stays on your computer. The FH5 mod is ≈ 33 MB.
+Not supported: Volvo FH3/FH4 (the cab lives in the base game, outside the pack) and right-hand-drive FH5 (UK).
+
+### Install
+
+1. Download **`InstagramDecal-v1.0.0-ETS2-1.62.x-plugins.zip`** (below, under *Assets*) and extract it to a folder.
+2. In it, run `node tools/serve.js` and open <http://localhost:8080/gerador.html>.
+3. Pick the truck and **select the `.scs` file of its pack**. Type the username, adjust the look and click **Gerar mod (.scs)**.
+4. Save it to `Documents\Euro Truck Simulator 2\mod` and, in the Mod Manager, enable the truck pack and, **after it**, the generated mod.
+
+The pack is read **only in your browser** and nothing is sent. If the truck pack is updated, generate the mod again.
 
 ### Files
-This release **does not include** a ready-made mod or any third-party pack files: the `.scs` is generated on the fly, on your computer, from the repository's code and measurements and your pack.
 
-### What's new
-- **FH5: every interior in the pack.** Each was measured separately and gave the same projection map as `24_gt` (max difference 0.02 mm); `truck.json` holds a single measurement and each interior names its target part.
-- `tools/test_truck.js`: per-interior structural test of the mod (original pieces identical, +1 piece in the target part, new material in every look, decal seated on the panel).
-- Mod `package_version`: `1.0`.
+| File | Purpose |
+|---|---|
+| `InstagramDecal-v1.0.0-ETS2-1.62.x-plugins.zip` | the generator (`gerador.html`), the truck measurements, the local server and the docs. It does **not** include the ready-made mod or third-party pack files: the `.scs` is generated on your computer |
 
-### Known limitations
-- Only the FH5 `24_gt` was confirmed in-game; the other five FH5 interiors and the Scania NTG have not been tested in-game.
+### Limitations
+
+- Only the FH5 `24_gt` interior was confirmed in-game. The other five FH5 interiors and the Scania NTG pass the automated tests but have **not been tested in-game** yet.
 - Driver camera position is estimated.
-- If the truck pack is updated, generate the mod again (it carries a copy of the interiors).
+
+In-game test script: [docs/TESTING-IN-GAME.md](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/blob/main/docs/TESTING-IN-GAME.md) · Problems: open an [issue](https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard/issues).
