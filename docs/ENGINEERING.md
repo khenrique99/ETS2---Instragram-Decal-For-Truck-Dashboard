@@ -17,16 +17,17 @@ Complementa o [`README.md`](../README.md) (uso).
 ```
 tools/core_model.js ─┐
 trucks/<id>/truck.json (medidas) ┬─► gerador.html ─► mod fixo .scs
-pack .scs do usuário (só os interiores) ┘
+pack .scs do usuário ────────────┤
+base_vehicle.scs (FH3/FH4) ──────┘
 ```
 
 | Camada | Arquivos | Regra |
 |---|---|---|
-| Núcleo (sem DOM) | `core_base.js`, `core_pack.js`, `core_model.js` (montados no `<script id="core">` do HTML) | Imagem/DDS/ZIP, leitura do pack (HashFS), malha, escrita PMG/PMD e integração do adesivo ao interior. |
-| Interface | `<script>` final do `gerador.html` | Lista os caminhões, lê controles e o pack escolhido, chama o núcleo e salva o SCS final. |
+| Núcleo (sem DOM) | `core_base.js`, `core_pack.js`, `core_model.js` (montados no `<script id="core">` do HTML) | Imagem/DDS/ZIP, leitura HashFS v1/v2 com limites, malha, escrita PMG/PMD e integração do adesivo ao interior. |
+| Interface | `<script>` final do `gerador.html` | Lista caminhões, valida o pack e, em FH3/FH4, o `base_vehicle.scs`; lê os arquivos selecionados localmente e salva o SCS final. |
 | Ferramentas de desenvolvimento | `tools/*.js` | Podem usar `fs` e ler o pack; **não** vão para o navegador. |
 | Montagem alternativa | `tools/build_fixed_interior.ps1` | Fluxo por PowerShell; o painel HTML faz a integração final diretamente. |
-| Dados medidos | `trucks/<id>/truck.json` | Pontos no referencial `steering_w` (um mapa por interior), parte alvo e região do adesivo; gerado por `make_patch2.js` + `measure.json`, não editar à mão. |
+| Dados medidos | `trucks/<id>/truck.json` | Fontes de modelo, pontos no referencial indicado pelo mapa, parte alvo e região do adesivo; dados numéricos gerados por `make_patch2.js` + `measure_*.json`, não editar à mão. |
 
 ## Fluxo de branches e releases
 
@@ -75,7 +76,7 @@ Uma mudança está pronta quando:
 | Ponta a ponta | `test_mod.js` | Arquivo-base: modelo relido, vértices sobre a superfície real, convenção de faces/UV, variações dos controles, `.scs` válido. |
 | Geração no navegador | `node tools/serve.js` + escolher o caminhão | Interiores do caminhão com a malha incorporada na parte alvo, PMD atualizado e sem definição de acessório. |
 | Visual | `render.js` | Conferência humana da posição e da aparência. |
-| **No jogo (manual)** | Usuário confirmou | Patch fixo atrás da coluna; a saída direta do HTML ainda precisa ser testada no jogo. |
+| **No jogo (manual)** | Usuário confirmou | FH5 `24_gt`, Scania NTG e mods de teste FH3/FH4 confirmados pelo usuário. As variantes específicas FH3/FH4 testadas não foram registradas; os outros cinco interiores FH5 seguem pendentes. |
 | **No jogo (automático)** | **não existe** | O jogo e a câmera real não são automatizados pelos testes locais. |
 
 Todo bug corrigido ganha um teste que o reproduz. Os testes dependem do pack (não está no repositório): rodam na máquina do desenvolvedor.
@@ -83,6 +84,8 @@ Todo bug corrigido ganha um teste que o reproduz. Os testes dependem do pack (n�
 ## Como rodar os testes
 
 Os testes leem o interior `24_gt` (2026 Facelift robust/dynamic/progressive) de **dentro do pack do Tonho Nunes** (`Pack Acessorios dos Volvo_FH5.scs`, formato HashFS v1), que **não** está no repositório.
+
+O leitor HashFS v2 do gerador é validado com `base_vehicle.scs` instalado localmente (não incluído); o arquivo é acessado por leituras parciais.
 
 ```powershell
 # 1) extrair os arquivos de teste do pack pelo caminho
@@ -96,6 +99,7 @@ node tools/test_pmgwrite.js <a.pmg> <a.pmd>                                   # 
 node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # ponta a ponta; deve terminar em "TUDO OK"
 node tools/extract_truck.js <pack.scs> trucks/<id>                            # extrai todos os interiores listados em truck.json (local, ignorado pelo Git)
 node tools/test_truck.js trucks/<id>                                          # estrutura do mod em CADA interior do caminhão; deve terminar em "TUDO OK"
+node tools/test_hashfs_v2.js <base_vehicle.scs>                               # leitura v2 e parsing dos modelos FH3/FH4
 ```
 
 - Regenerar o mapa de projeção (só se mudar a câmera ou a área): `node tools/make_patch2.js <24_gt.pmg> <24_gt.pmd> tools/patch2.json` (≈ 80 s) e depois `node tools/build_gerador.js`.
@@ -106,7 +110,8 @@ node tools/test_truck.js trucks/<id>                                          # 
 
 - **Tudo em um HTML autocontido** — facilita testar e levar ao site sem backend; custo: arquivo grande (≈144 KB) e núcleo duplicado no HTML por build.
 - **Escrever `.pmg/.pmd` por código** — dispensa Blender e o conversor do jogo, permitindo ajustar a posição por controles; custo: formato não oficial, validado só por engenharia reversa.
-- **Projeção a partir do olho do motorista** — o adesivo parece reto de onde se senta e acompanha a capa da coluna de direção; custo: depende da posição estimada da câmera.
+- **Projeção a partir do olho do motorista** — no Volvo FH5, o adesivo acompanha a capa da coluna; na Scania NTG, acompanha o painel do dashboard perto do velocímetro. A posição da câmera é estimada.
+- **FH3/FH4 usam o jogo base como fonte dos modelos** — o pack do Tonho é validado pelas definições `.sii`; `base_vehicle.scs` fornece somente os PMG/PMD originais pedidos. FH3 usa `int_eu_base` (visível nas variantes EU); FH4 usa `part_12`. As cabines UK não estão incluídas.
 - **Patch fixo do interior `24_gt`** — integra a malha ao modelo compartilhado pelo pack; não cria item de tuning nem ocupa o encaixe `set_dashbrd`.
 
 ## Dívidas conhecidas

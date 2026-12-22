@@ -30,9 +30,9 @@ Truck pack: *Pack Acessórios dos Volvos FH5* (Tonho Nunes), with the **"2026 Fa
 | 10 | Save, reload and drive | The decal stays in place without a noticeable FPS drop | |
 | 11 | Generate a new mod in the HTML (different username/size) and replace the fixed patch | New text/size appears; keep only one fixed patch active | |
 
-## Other FH5 cabs and Scania (not tested in-game yet)
+## Other FH5 cabs and additional Scania checks
 
-The generated FH5 mod carries six interiors; only `24_gt` was confirmed. Repeat items 3, 4, 6 and 9 in each cab below and record the result (the same check applies to the Scania NTG cabs):
+The generated FH5 mod carries six interiors; only `24_gt` was confirmed. Repeat items 3, 4, 6 and 9 in the other cabs and record the result. The user confirmed the Scania NTG decal on the dashboard panel near the speedometer; record each cab below if not already tested individually:
 
 | Interior | Cab to pick in-game | Item 3 (fixed and aligned) | Item 6 (no floating/burying) |
 |---|---|---|---|
@@ -41,8 +41,24 @@ The generated FH5 mod carries six interiors; only `24_gt` was confirmed. Repeat 
 | `gt` | FH5 **2021**, mid (h2) | | |
 | `gt_xl` | FH5 **2021**, high (h3 or 8x4) | | |
 | `slp` | FH5 **2021**, low (h1) | | |
+| `model` | Scania NTG, normal cab | Dashboard panel near the speedometer | |
+| `model_super` | Scania NTG, Super cab | Dashboard panel near the speedometer | |
 
 In `game.log.txt` also search for `24_gt_xl.pmg`, `24_slp.pmg`, `gt.pmg`, `gt_xl.pmg` and `slp.pmg`. For the 2021 interiors check the dyn, prog and fh16 variants (the 2026 ones also have rob).
+
+## Volvo FH3/FH4 (test mods confirmed in-game)
+
+The user confirmed that the FH3 and FH4 test mods worked in ETS2 1.62.4.2. The specific variants tested were not recorded; use the table to track coverage by cab. To regenerate a mod, select `Pack Acessorios dos Volvos_FH3_FH4.scs` and the `base_vehicle.scs` from the same ETS2 installation. Give the generated mod higher priority than the accessory pack.
+
+| Truck | Interior | In-game cab | Expected result |
+|---|---|---|---|
+| FH3 | `cab_ab` | EU, high | Decal fixed to the steering-column cover; no slot used |
+| FH3 | `cab_c` | EU, low | Decal fixed to the steering-column cover; no slot used |
+| FH4 | `gt_xl` | EU, high | Decal fixed to the steering-column cover; no slot used |
+| FH4 | `gt` | EU, mid | Decal fixed to the steering-column cover; no slot used |
+| FH4 | `slp` | EU, low | Decal fixed to the steering-column cover; no slot used |
+
+UK variants are not covered. Check the position, text orientation, surface clearance and `game.log.txt` errors; local tests do not replace in-game validation.
 
 ## If something fails — what to send
 

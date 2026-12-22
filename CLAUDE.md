@@ -1,8 +1,8 @@
 # CLAUDE.md — ETS2 Instagram Decal for Truck Dashboard
 
 Gerador **offline, em HTML**, que monta um mod (`.scs`) para Euro Truck Simulator 2 com um **adesivo do Instagram (`@usuario`)
-fixo na coluna do volante** (Volvo FH5 e Scania NTG) dos packs do Tonho Nunes: textura, modelo 3D (`.pmg/.pmd` escritos por código)
-integrado ao interior do pack (mod fixo: não é item de loja nem ocupa `set_dashbrd`). **O usuário informa o `.scs` do pack que já tem**; o gerador lê só os interiores, no navegador. Cada caminhão tem um `truck.json` (medidas) em `trucks/<id>/`. Sem conta, sem rede externa; nada do usuário sai da página.
+fixo no interior** dos caminhões dos packs do Tonho Nunes: na capa da coluna do Volvo FH5 e no painel do dashboard da Scania NTG. Textura, modelo 3D (`.pmg/.pmd` escritos por código)
+integrado ao interior (mod fixo: não é item de loja nem ocupa encaixe). **O usuário informa o `.scs` do pack que já tem**; para FH3/FH4, também informa o `base_vehicle.scs` do jogo. O navegador lê apenas as definições/modelos necessários. Cada caminhão tem um `truck.json` em `trucks/<id>/`. Sem conta, sem rede externa; nada do usuário sai da página.
 
 Repositório: https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard
 
@@ -81,7 +81,7 @@ node tools/getfile.js <pack.scs> vehicle/truck/scania_2016_tcd/acessorios/parabr
 
 node tools/test_pmgwrite.js <a.pmg> <a.pmd>                                   # escritor reproduz o modelo real byte a byte
 node tools/test_mod.js <24_gt.pmg> <24_gt.pmd> <a.pmg> <a.pmd> <saida.scs>  # ponta a ponta (deve terminar em "TUDO OK")
-node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js trucks/<id>   # estrutura do mod em todos os interiores do caminhão ("TUDO OK")
+node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js trucks/<id> [largura_mm]   # estrutura do mod em todos os interiores ("TUDO OK"; padrão 140 mm)
 ```
 
 - Regenerar o mapa de projeção (só se mudar a câmera/área): `node tools/make_patch2.js <24_gt.pmg> <24_gt.pmd> tools/patch2.json` (~80 s) e depois `node tools/build_gerador.js`.
@@ -96,11 +96,11 @@ node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js tru
 ## 3. Estado e fatos técnicos verificados (não redescobrir)
 
 ### 3.1 Estado
-- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). FH5 cobre os 6 interiores do pack; Scania, 2. **Patch fixo `24_gt` confirmado pelo Kelvin no jogo** (posição na capa da coluna de direção). A saída direta do HTML (pack selecionado → `.scs`) foi validada
+- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). FH5 cobre 6 interiores, Scania 2, FH3 2 e FH4 3. **Patch fixo `24_gt` confirmado pelo Kelvin no jogo** (posição na capa da coluna de direção); o usuário também confirmou em jogo a Scania NTG e os mods de teste FH3/FH4 (ETS2 1.62.4.2). As variantes específicas FH3/FH4 testadas não foram registradas. A saída direta do HTML (pack selecionado → `.scs`) foi validada
   no navegador; confirmar no jogo ainda é pendência. Próximo passo planejado: versão para o **site** (Next.js/React, tudo no navegador do usuário).
 
 ### 3.2 Formatos e geometria
-- **Pacote .scs**: ZIP **sem compressão**. O pack do Tonho é HashFS v1 (`SCS#`, CityHash64 v1.1; ramo curto = variante original 1.1, constantes k0..k3).
+- **Pacotes .scs**: mod gerado é ZIP **sem compressão**. Packs do Tonho são HashFS v1 (`SCS#`, CityHash64 v1.1; ramo curto = variante original 1.1, constantes k0..k3). `base_vehicle.scs` é HashFS v2: tabela e metadados zlib-comprimidos, entradas indexadas por hash; `core_pack.js` lê por `File.slice()` apenas o índice e os PMG/PMD solicitados, com limites.
 - **PMG v0x15** (cabeçalho 112 B + 14 B + partes 24 B + peças 100 B + pool de strings + vértices + índices u16). Vértice de 36 B: pos(3f) normal(3f) cor(4×u8) uv(2f).
   Campos da peça: `+60 stride, +64 pos, +68 normal, +72 uv, +76 cor, +80/84/88/92 = -1, +96 índices`. O relatório do ConverterPIX tinha a ordem trocada; vale o que está em `tools/pmgread.js`.
 - **PMD v4**: cabeçalho 64 B; look `default`, variante `default`, atributo `visible`=1 por parte.
@@ -112,6 +112,8 @@ node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js tru
   (`suitable_for[]: "set_dashbrd"`). Ícone: `/material/ui/accessory/<icon>.mat|.tobj|.dds` (256×64 DXT5, material `ui`).
 - **Superfície do adesivo**: `tools/patch2.json` = projeção a partir do olho `(0,-0.02,0.30)` olhando `(0,-0.485,-0.82)`; plano virtual a ~1.21 m; área contínua da peça 49:
   `t ∈ [-0.030, 0.0155]`, `|s| ≤ 0.145`. A quina rampa/faixa é real. Folga do adesivo sobre o painel: 2.5 mm ao longo da normal.
+- **Scania NTG**: mapas próprios para `model` e `model_super`, referenciados ao locator `steering_w`, mas mirando o painel do dashboard perto do velocímetro (não a coluna). A distância ao volante é ~20,5 cm; a folga passou nos testes estruturais. Ainda sem validação no jogo.
+- **FH3/FH4**: FH3 usa `cab_ab`/`cab_c` (parte `int_eu_base`, locator `steering_w`); duplicatas de `steering_w` têm transforms idênticos. FH4 usa `gt_xl`/`gt`/`slp` (parte `part_12`, locator `set_dashbrd`). Os mapas coincidem entre variantes da mesma cabine; apenas interiores EU estão cobertos. PMDs FH3/FH4 têm `pieceCount=0`, preservado na integração.
 - **Interior validado no jogo**: `24_gt` (2026 Facelift robust/dynamic/progressive). O mapa `patch2.json` está no referencial do locator `steering_w` (superfície: capa da coluna de direção);
   o gerador integra a malha como nova peça na `part_24` (última parte contígua do PMG) e adiciona o material ao PMD. **Não mudar essas premissas sem teste no jogo.** `patch2.json` guarda posições com 5 casas (0,01 mm).
 - **FH5, demais interiores** (`24_gt_xl`, `24_slp`, `gt`, `gt_xl`, `slp`; todos no pack, mesmos locators `steering_w`/`set_dashbrd` e mesmo olho): medidos com `make_patch2.js` (`trucks/volvo_fh5/measure_2021.json` nos de 2021; os de 2026 usam o padrão)
@@ -120,11 +122,11 @@ node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js tru
   FH3/FH4: o pack não traz a cabine (`cab_c`, `cab_ab`, `slp`, `gt`, `gt_xl` são do `vehicle.scs` do jogo base); não medidos.
 
 ### 3.3 Riscos/pendências
-1. Teste no jogo (carregamento do modelo, aparência do material decal, slot na loja).
+1. Testar os cinco interiores restantes do FH5 no jogo (carregamento do modelo e aparência do material).
 2. Posição real da câmera do motorista (estimada).
 3. Conflito do encaixe `set_dashbrd` com os enfeites do painel.
-4. Direitos: `patch2.json` deriva do interior do pack — confirmar com o autor antes de publicar.
-5. Interiores de outras cabines.
+4. Direitos: mapas FH5/Scania derivam dos packs do Tonho e FH3/FH4 do `base_vehicle.scs` — confirmar os direitos aplicáveis antes de publicar.
+5. Interiores UK e outras cabines ainda não cobertos.
 6. Lacunas de segurança em [`SECURITY.md`](SECURITY.md) (sanitização dentro de `buildModFiles`, CSP, leitores sem limites).
 
 ---
@@ -132,7 +134,8 @@ node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js tru
 ## 4. Arquitetura
 
 ```
-pack .scs do usuário ──► gerador.html (lê só os interiores, no navegador) ─► .scs
+pack .scs do usuário ──► gerador.html (lê os arquivos necessários, no navegador) ─► .scs
+base_vehicle.scs (FH3/FH4) ─┘
 trucks/<id>/truck.json ──► medidas e parte alvo (fetch, mesmo servidor; `node tools/serve.js`)
        núcleo: tools/core_base.js + core_pack.js + core_model.js ─► tools/build_gerador.js   (CLI de desenvolvimento: tools/make_fixed.js, com interiores locais)
 

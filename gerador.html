@@ -54,6 +54,11 @@
     <label for="pack" style="margin-top:14px">Pack do caminhão (.scs)</label>
     <input id="pack" type="file" accept=".scs,application/octet-stream" disabled>
     <p class="note" id="packNote" style="margin-top:8px">Selecione o arquivo do pack que você já tem. Ele é lido só no seu navegador (apenas os arquivos do interior) e nada é enviado.</p>
+    <div id="baseVehicleWrap" hidden>
+      <label for="baseVehicle" style="margin-top:14px">Arquivo do jogo base (base_vehicle.scs)</label>
+      <input id="baseVehicle" type="file" accept=".scs,application/octet-stream" disabled>
+      <p class="note" id="baseVehicleNote" style="margin-top:8px">Para FH3/FH4, selecione também o base_vehicle.scs da instalação do ETS2. O gerador lê só o índice e os modelos necessários, sem enviar o arquivo.</p>
+    </div>
   </section>
 
   <section class="card">
@@ -287,7 +292,7 @@ function makeZip(files) {
 
 function cleanHandle(s) { return String(s || '').replace(/^@+/, '').replace(/[^A-Za-z0-9._]/g, '').slice(0, 30); }
 
-/* ===== leitura de pack SCS (HashFS v1) — navegador e Node; só o índice e as entradas pedidas, nunca o pack inteiro ===== */
+/* ===== leitura de pack SCS (HashFS v1/v2) — navegador e Node; só o índice e as entradas pedidas, nunca o pack inteiro ===== */
 /* O pack é um arquivo do USUÁRIO (File/Blob); nada dele é enviado a lugar nenhum nem guardado no repositório. */
 const CITY_MASK = (1n << 64n) - 1n;
 const CITY_K0 = 0xc3a5c85c97cb3127n, CITY_K1 = 0xb492b66fbe98f273n, CITY_K2 = 0x9ae16a3b2f90404fn;
@@ -346,33 +351,114 @@ function cityHashPath(path) {
   return bytes.length <= 16 ? cityHash0to16(bytes) : bytes.length <= 32 ? cityHash17to32(bytes) : cityHash33to64(bytes);
 }
 
-const HASHFS_MAX_ENTRIES = 1000000, HASHFS_MAX_PMG = 64 * 1024 * 1024, HASHFS_MAX_OTHER = 4 * 1024 * 1024;
+const HASHFS_MAX_ENTRIES = 1000000, HASHFS_MAX_META_BYTES = 64 * 1024 * 1024;
+// Cap compressed buffers too, before reading them into memory from a user archive.
+const HASHFS_MAX_INDEX_COMPRESSED_BYTES = HASHFS_MAX_META_BYTES + 1024 * 1024;
+const HASHFS_MAX_PMG = 64 * 1024 * 1024, HASHFS_MAX_OTHER = 4 * 1024 * 1024;
 const hashFsIndexCache = new WeakMap();   // pack (File/Blob) -> índice já lido
 
-/* Lê e valida o cabeçalho (magic "SCS#", hash CITY) e a tabela de entradas (32 B cada). */
+async function decompressHashFs(bytes, format, maxOutput, path, expectedLength) {
+  if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não oferece descompressão; use o Chrome ou Edge atualizado.');
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format)).getReader();
+  const chunks = [];
+  let total = 0, exceeded = false;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > maxOutput) {
+        exceeded = true;
+        await reader.cancel();
+        throw new Error('Descompressão excedeu o limite de tamanho para ' + path + '.');
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (exceeded) throw error;
+    throw new Error('Não foi possível descomprimir ' + path + ': ' + error.message);
+  }
+  if (expectedLength !== undefined && total !== expectedLength) throw new Error('Tamanho descomprimido inválido para ' + path + '.');
+  const output = new Uint8Array(total);
+  let cursor = 0;
+  for (const chunk of chunks) { output.set(chunk, cursor); cursor += chunk.length; }
+  return output;
+}
+
+/* Lê e valida os índices HashFS v1 (entradas de 32 B) ou v2 (tabelas comprimidas). */
 async function readHashFsIndex(packFile) {
   if (hashFsIndexCache.has(packFile)) return hashFsIndexCache.get(packFile);
   const header = new Uint8Array(await packFile.slice(0, 20).arrayBuffer());
-  const isScs = header.length === 20 && header[0] === 0x53 && header[1] === 0x43 && header[2] === 0x53 && header[3] === 0x23;   // "SCS#"
-  const isCity = isScs && header[8] === 0x43 && header[9] === 0x49 && header[10] === 0x54 && header[11] === 0x59;               // "CITY"
+  const isScs = header.length === 20 && header[0] === 0x53 && header[1] === 0x43 && header[2] === 0x53 && header[3] === 0x23;
+  const isCity = isScs && header[8] === 0x43 && header[9] === 0x49 && header[10] === 0x54 && header[11] === 0x59;
   if (!isScs) throw new Error('Este arquivo não é um pack .scs do jogo.');
   if (!isCity) throw new Error('Formato de pack .scs não suportado (esperado HashFS com CityHash).');
-  const count = readU32(header, 12), tableOffset = readU32(header, 16), tableLength = count * 32;
-  if (!count || count > HASHFS_MAX_ENTRIES || tableOffset + tableLength > packFile.size) throw new Error('Índice do pack inválido.');
-  const table = new Uint8Array(await packFile.slice(tableOffset, tableOffset + tableLength).arrayBuffer());
-  const index = { count, dv: new DataView(table.buffer, table.byteOffset, table.byteLength) };
+  const headerView = new DataView(header.buffer, header.byteOffset, header.byteLength), version = headerView.getUint16(4, true);
+  if (version === 1) {
+    const count = headerView.getUint32(12, true), tableOffset = headerView.getUint32(16, true), tableLength = count * 32;
+    if (!count || count > HASHFS_MAX_ENTRIES || tableOffset + tableLength > packFile.size) throw new Error('Índice do pack inválido.');
+    const table = new Uint8Array(await packFile.slice(tableOffset, tableOffset + tableLength).arrayBuffer());
+    const index = { version, count, dv: new DataView(table.buffer, table.byteOffset, table.byteLength) };
+    hashFsIndexCache.set(packFile, index);
+    return index;
+  }
+  if (version !== 2) throw new Error('Formato de pack .scs não suportado (HashFS v' + version + ').');
+  const fullHeader = new Uint8Array(await packFile.slice(0, 44).arrayBuffer());
+  if (fullHeader.length !== 44) throw new Error('Cabeçalho HashFS v2 truncado.');
+  const dv = new DataView(fullHeader.buffer, fullHeader.byteOffset, fullHeader.byteLength);
+  const count = dv.getUint32(12, true), tableSize = dv.getUint32(16, true), metaWords = dv.getUint32(20, true), metaSize = dv.getUint32(24, true);
+  const tableOffsetBig = dv.getBigUint64(28, true), metaOffsetBig = dv.getBigUint64(36, true);
+  const tableOffset = Number(tableOffsetBig), metaOffset = Number(metaOffsetBig), tableLength = count * 16, metaLength = metaWords * 4;
+  if (!count || count > HASHFS_MAX_ENTRIES || !metaWords || !Number.isSafeInteger(metaLength) || metaLength > HASHFS_MAX_META_BYTES) throw new Error('Índice HashFS v2 fora dos limites esperados.');
+  if (!tableSize || !metaSize || tableSize + metaSize > HASHFS_MAX_INDEX_COMPRESSED_BYTES ||
+      !Number.isSafeInteger(tableOffset) || !Number.isSafeInteger(metaOffset) ||
+      !Number.isSafeInteger(tableOffset + tableSize) || !Number.isSafeInteger(metaOffset + metaSize) || tableOffset < 44 || metaOffset < 44 ||
+      tableOffset + tableSize > packFile.size || metaOffset + metaSize > packFile.size ||
+      (tableOffset < metaOffset + metaSize && metaOffset < tableOffset + tableSize)) throw new Error('Offsets do índice HashFS v2 inválidos.');
+  const [tableCompressed, metaCompressed] = await Promise.all([
+    packFile.slice(tableOffset, tableOffset + tableSize).arrayBuffer(),
+    packFile.slice(metaOffset, metaOffset + metaSize).arrayBuffer()
+  ]);
+  const [table, metadata] = await Promise.all([
+    decompressHashFs(tableCompressed, 'deflate', tableLength, 'tabela HashFS v2', tableLength),
+    decompressHashFs(metaCompressed, 'deflate', metaLength, 'metadados HashFS v2', metaLength)
+  ]);
+  const index = {
+    version, count, salt: dv.getUint16(6, true),
+    dv: new DataView(table.buffer, table.byteOffset, table.byteLength), metadata
+  };
   hashFsIndexCache.set(packFile, index);
   return index;
 }
 /* { offset, flags, size } da entrada ou null. Só consulta o índice. */
 async function findHashFsEntry(packFile, path) {
-  const { count, dv } = await readHashFsIndex(packFile), wanted = cityHashPath(path);
+  const index = await readHashFsIndex(packFile), { count, dv } = index;
+  const wanted = cityHashPath(index.version === 2 && index.salt ? String(index.salt) + path : path);
+  if (index.version === 1) {
+    for (let i = 0; i < count; i++) {
+      const o = 32 * i;
+      if (dv.getBigUint64(o, true) !== wanted) continue;
+      const offset = Number(dv.getBigUint64(o + 8, true)), flags = dv.getUint32(o + 16, true), size = dv.getUint32(o + 28, true);
+      if (!Number.isSafeInteger(offset) || offset + size > packFile.size) throw new Error('Entrada do pack fora dos limites: ' + path);
+      return { version: 1, offset, flags, size, compressedSize: size };
+    }
+    return null;
+  }
   for (let i = 0; i < count; i++) {
-    const o = 32 * i;
+    const o = 16 * i;
     if (dv.getBigUint64(o, true) !== wanted) continue;
-    const offset = Number(dv.getBigUint64(o + 8, true)), flags = dv.getUint32(o + 16, true), size = dv.getUint32(o + 28, true);
-    if (!Number.isSafeInteger(offset) || offset + size > packFile.size) throw new Error('Entrada do pack fora dos limites: ' + path);
-    return { offset, flags, size };
+    const metaIndex = dv.getUint32(o + 8, true), metaCount = dv.getUint16(o + 12, true), flags = dv.getUint16(o + 14, true);
+    const typeOffset = metaIndex * 4;
+    if (typeOffset + 4 > index.metadata.length) throw new Error('Metadados HashFS v2 inválidos: ' + path);
+    const type = index.metadata[typeOffset + 3];
+    const recordOffset = (metaIndex + metaCount) * 4 + (type === 1 ? 12 : 0);
+    if (recordOffset + 16 > index.metadata.length) throw new Error('Registro HashFS v2 incompleto: ' + path);
+    const metaView = new DataView(index.metadata.buffer, index.metadata.byteOffset, index.metadata.byteLength);
+    const sizeWord = metaView.getUint32(recordOffset, true), compressedSize = sizeWord & 0x0fffffff;
+    const size = metaView.getUint32(recordOffset + 4, true) & 0x0fffffff;
+    const offset = metaView.getUint32(recordOffset + 12, true) * 16;
+    if (!Number.isSafeInteger(offset) || offset + compressedSize > packFile.size) throw new Error('Entrada do pack fora dos limites: ' + path);
+    return { version: 2, offset, flags, size, compressedSize, compression: sizeWord >>> 28, type };
   }
   return null;
 }
@@ -380,10 +466,21 @@ async function hasHashFsEntry(packFile, path) { return (await findHashFsEntry(pa
 
 /* Bytes (descomprimidos) de um arquivo do pack. Descompressão com limite de tamanho. */
 async function readHashFsEntry(packFile, path) {
-  if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não oferece descompressão; use o Chrome ou Edge atualizado.');
   const maxOutput = path.endsWith('.pmg') ? HASHFS_MAX_PMG : HASHFS_MAX_OTHER;
   const entry = await findHashFsEntry(packFile, path);
   if (!entry) throw new Error('O arquivo selecionado não contém ' + path + '. Selecione o pack do caminhão escolhido.');
+  if (entry.version === 2) {
+    if (entry.type !== 128) throw new Error('A entrada HashFS v2 não é um arquivo de modelo: ' + path);
+    if (entry.size > maxOutput || entry.compressedSize > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
+    const packed = new Uint8Array(await packFile.slice(entry.offset, entry.offset + entry.compressedSize).arrayBuffer());
+    if (entry.compression === 0) {
+      if (packed.length < entry.size) throw new Error('Entrada HashFS v2 truncada: ' + path);
+      return packed.subarray(0, entry.size);
+    }
+    if (entry.compression !== 1) throw new Error('Método de compressão HashFS v2 não suportado: ' + entry.compression);
+    return decompressHashFs(packed, 'deflate', maxOutput, path, entry.size);
+  }
+  if (entry.size > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
   const bytes = new Uint8Array(await packFile.slice(entry.offset, entry.offset + entry.size).arrayBuffer());
   if ((entry.flags & 2) === 0) {
     if (bytes.length > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
@@ -391,25 +488,7 @@ async function readHashFsEntry(packFile, path) {
   }
   if (bytes.length < 6) throw new Error('Entrada compactada truncada: ' + path);
   const rawDeflate = bytes.subarray(2, bytes.length - 4);   // sem o cabeçalho zlib (2 B) e o adler32 (4 B)
-  const reader = new Blob([rawDeflate]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-  const chunks = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.length;
-      if (total > maxOutput) { await reader.cancel(); throw new Error('Descompressão excedeu o limite de tamanho para ' + path + '.'); }
-      chunks.push(value);
-    }
-  } catch (error) {
-    if (/limite de tamanho/.test(error.message)) throw error;
-    throw new Error('Não foi possível descomprimir ' + path + ' do pack: ' + error.message);
-  }
-  const output = new Uint8Array(total);
-  let cursor = 0;
-  for (const chunk of chunks) { output.set(chunk, cursor); cursor += chunk.length; }
-  return output;
+  return decompressHashFs(rawDeflate, 'deflate-raw', maxOutput, path);
 }
 /*BASE_END*/
 /*MODEL_BEGIN*/
@@ -550,7 +629,7 @@ function buildModFiles(rgba, w, h, handle, icon, opts = {}) {
   const storage = CRLF(['SiiNunit', '{', '@include "addon_hookups/' + HOOKUP_ID + '.sii"', '}']);
   const hookup = CRLF(['accessory_hookup_int_data : ' + HOOKUP_ID + '.addon_hookup', '{', '\tname: "Instagram @' + handle + ' (volante)"', '\ticon: "' + ICON_NAME + '"', '\tpart_type: aftermarket',
     '\tmodel: "/' + MOD_DIR + '/insta_tag.pmd"', '\tsuitable_for[]: "set_dashbrd"', '\tprice: 100', '\tunlock: 0', '}']);
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .' + MOD_ID + ' {', '\tpackage_version: "1.0"', '\tdisplay_name: "[BASE - NAO ATIVAR] Insta Sticker FH5 - @' + handle + '"',
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .' + MOD_ID + ' {', '\tpackage_version: "1.1"', '\tdisplay_name: "[BASE - NAO ATIVAR] Insta Sticker FH5 - @' + handle + '"',
     '\tauthor: "Insta Sticker Generator"', '\tdescription_file: "readme.txt"', '\tmp_mod_optional: true', '}', '}']);
   const readme = CRLF(['ARQUIVO-BASE: nao ative este SCS no jogo.',
     'Use tools\\build_fixed_interior.ps1 para integrar o adesivo ao interior 24_gt e criar o mod fixo.',
@@ -613,11 +692,17 @@ function findPmgLocator(pmg, name, optional = false) {
   for (let i = 0; i < count; i++) {
     const o = offset + 44 * i;
     if (decodeScsToken(readU64(pmg, o)) !== name) continue;
-    if (found) throw new Error('Locator duplicado no interior: ' + name);
-    found = {
+    const locator = {
       pos: [readF32(pmg, o + 8), readF32(pmg, o + 12), readF32(pmg, o + 16)],
       quat: [readF32(pmg, o + 24), readF32(pmg, o + 28), readF32(pmg, o + 32), readF32(pmg, o + 36)]
     };
+    if (found) {
+      const same = found.pos.every((value, index) => value === locator.pos[index]) &&
+        found.quat.every((value, index) => value === locator.quat[index]);
+      if (!same) throw new Error('Locator duplicado com transforms diferentes no interior: ' + name);
+      continue;
+    }
+    found = locator;
   }
   if (!found && !optional) throw new Error('Locator necessário não encontrado no interior: ' + name);
   return found;
@@ -631,8 +716,8 @@ function isPmdPartVisible(pmd, part) {
     const o = defOff + 16 * a;
     if (decodeScsToken(readU64(pmd, o)) !== 'visible') continue;
     const valueOffset = readI32(pmd, o + 12);
-    for (let v = 0; v < variants; v++) if (readI32(pmd, valOff + v * valSize + valueOffset) === 0) return false;
-    return true;
+    for (let v = 0; v < variants; v++) if (readI32(pmd, valOff + v * valSize + valueOffset) !== 0) return true;
+    return false;
   }
   return false;
 }
@@ -644,8 +729,9 @@ function mergeFixedPmg(basePmg, stickerPmg, basePmd, material, target = {}) {
   const partsOff = readI32(basePmg, 76), piecesOff = readI32(basePmg, 84), strOff = readI32(basePmg, 88);
   const strSize = readI32(basePmg, 92), vtxOff = readI32(basePmg, 96), vtxSize = readI32(basePmg, 100);
   const idxOff = readI32(basePmg, 104), idxSize = readI32(basePmg, 108);
-  if (readI32(basePmg, 8) !== readI32(basePmd, 20) || readI32(basePmd, 12) !== baseCount) throw new Error('Contagens PMG/PMD incompatíveis.');
-  if (!isPmdPartVisible(basePmd, partIndex)) throw new Error('A parte ' + partName + ' não está visível em todas as variantes.');
+  const pmdPieceCount = readI32(basePmd, 12);
+  if (readI32(basePmg, 8) !== readI32(basePmd, 20) || (pmdPieceCount !== 0 && pmdPieceCount !== baseCount)) throw new Error('Contagens PMG/PMD incompatíveis.');
+  if (!isPmdPartVisible(basePmd, partIndex)) throw new Error('A parte ' + partName + ' não está visível em nenhuma variante.');
   const partEntry = partsOff + 24 * partIndex, partCount = readI32(basePmg, partEntry + 8), totalParts = readI32(basePmg, 8);
   const at = readI32(basePmg, partEntry + 12) + partCount;   // a nova peça entra logo após a última peça da parte (as seguintes deslocam 1)
   if (at > baseCount) throw new Error('Intervalo de peças inválido na parte ' + partName + '.');
@@ -747,7 +833,7 @@ function mergeFixedPmd(basePmd, newMaterial) {
   }
   output.set(basePmd.subarray(data, data + block), newData);
   output.set(text, newData + block);
-  writeI32(output, 4, mats + 1); writeI32(output, 12, pieces + 1); writeI32(output, 32, newBlock); writeI32(output, 60, newData);
+  writeI32(output, 4, mats + 1); writeI32(output, 12, pieces === 0 ? 0 : pieces + 1); writeI32(output, 32, newBlock); writeI32(output, 60, newData);
   return output;
 }
 /* truck: { part, hookup, label, readme[], patch?, band? }; interiors: [{ pmgPath, pmdPath, pmg, pmd, part?, patch?, band? }].
@@ -768,7 +854,7 @@ function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {
     if (!file) throw new Error('Arquivo gerado ausente: ' + path);
     return file.data;
   };
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "1.0"',
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "1.1"',
     '	display_name: "Insta Sticker ' + truck.label + ' (fixo) - @' + handle + '"', '	author: "Insta Sticker Generator"',
     '	description_file: "readme.txt"', '	mp_mod_optional: true', '}', '}']);
   const files = [
@@ -906,26 +992,40 @@ async function loadTruck(id) {
   if (!truckCache[id]) truckCache[id] = { id, truck: await (await fetchOk('trucks/' + id + '/truck.json')).json() };
   return truckCache[id];
 }
-/* Lê do pack do usuário os interiores deste caminhão (só o índice e os arquivos pedidos). */
-async function readInteriors(entry, packFile) {
+/* Lê os interiores da fonte definida pelo caminhão (só o índice e os arquivos pedidos). */
+async function readInteriors(entry, modelFile) {
   return Promise.all(entry.truck.interiors.map(async it => ({
     pmgPath: it.pmg, pmdPath: it.pmd, part: it.part, patch: it.patch, band: it.band,
-    pmg: await readHashFsEntry(packFile, it.pmg), pmd: await readHashFsEntry(packFile, it.pmd)
+    pmg: await readHashFsEntry(modelFile, it.pmg), pmd: await readHashFsEntry(modelFile, it.pmd)
   })));
 }
 async function packMatches(entry, packFile) {
+  if (entry.truck.packFiles) {
+    for (const path of entry.truck.packFiles) if (!(await hasHashFsEntry(packFile, path))) return false;
+    return entry.truck.packFiles.length > 0;
+  }
   for (const it of entry.truck.interiors) if (!(await hasHashFsEntry(packFile, it.pmg)) || !(await hasHashFsEntry(packFile, it.pmd))) return false;
+  return true;
+}
+async function modelArchiveMatches(entry, modelFile) {
+  for (const it of entry.truck.interiors) if (!(await hasHashFsEntry(modelFile, it.pmg)) || !(await hasHashFsEntry(modelFile, it.pmd))) return false;
   return true;
 }
 async function selectTruck(id) {
   const entry = await loadTruck(id);
   current = entry;
+  const usesBaseVehicle = entry.truck.modelSource === 'base_vehicle';
+  $('baseVehicleWrap').hidden = !usesBaseVehicle;
   const band = entry.truck.band, max = Math.min(180, Math.floor(band.sMax * 2000 / 5) * 5);   // a largura cabe na faixa medida
   $('pw').max = max; if (+$('pw').value > max) $('pw').value = max;
-  $('areaNote').textContent = 'Prévia da posição no ' + entry.truck.name + ', alinhada ao volante.';
-  $('packNote').textContent = 'Selecione o arquivo do pack: ' + (entry.truck.packName || 'pack do caminhão') + '. Ele é lido só no seu navegador (apenas os arquivos do interior) e nada é enviado.';
+  $('areaNote').textContent = 'Prévia da posição no ' + entry.truck.name + ', na área medida para este interior.';
+  $('packNote').textContent = usesBaseVehicle
+    ? 'Selecione o pack de acessórios: ' + entry.truck.packName + '. Ele confirma as definições do caminhão e é lido só no navegador.'
+    : 'Selecione o arquivo do pack: ' + (entry.truck.packName || 'pack do caminhão') + '. Ele é lido só no seu navegador (apenas os arquivos do interior) e nada é enviado.';
+  if (usesBaseVehicle) $('baseVehicleNote').textContent = 'Selecione o base_vehicle.scs da instalação do ETS2. Só o índice e os modelos deste interior serão lidos no navegador; nada é enviado.';
   drawArea();
   if ($('pack').files[0]) await checkPack();
+  if (usesBaseVehicle && $('baseVehicle').files[0]) await checkBaseVehicle();
 }
 async function initTrucks() {
   const sel = $('truck');
@@ -939,29 +1039,53 @@ async function initTrucks() {
     const entries = await Promise.all(ids.filter(id => SAFE_ID.test(id)).map(loadTruck));
     sel.innerHTML = '';
     for (const e of entries) { const o = document.createElement('option'); o.value = e.id; o.textContent = e.truck.name; sel.appendChild(o); }
-    sel.disabled = false; $('pack').disabled = false; $('gen').disabled = false;
+    sel.disabled = false; $('pack').disabled = false; $('baseVehicle').disabled = false; $('gen').disabled = false;
     await selectTruck(sel.value);
   } catch (err) { sel.innerHTML = '<option>Indisponível</option>'; setStatus('Erro ao carregar os caminhões: ' + err.message); }
 }
-/* Confere se o arquivo é o pack do caminhão escolhido; se for o de outro caminhão da lista, troca a seleção. */
+/* Confere o pack do caminhão; se ele identificar um único outro caminhão, troca a seleção. */
 async function checkPack() {
   const file = $('pack').files[0];
   if (!file) return true;
   try {
     if (await packMatches(current, file)) { $('packNote').textContent = 'Pack reconhecido: ' + file.name + '.'; return true; }
+    const matches = [];
     for (const e of Object.values(truckCache)) {
-      if (e !== current && await packMatches(e, file)) {
-        $('truck').value = e.id; current = e;
-        await selectTruck(e.id);
-        $('packNote').textContent = 'Este arquivo é o pack do ' + e.truck.name + '; selecionei esse caminhão.';
-        return true;
-      }
+      if (e !== current && await packMatches(e, file)) matches.push(e);
+    }
+    if (matches.length === 1) {
+      const e = matches[0];
+      $('truck').value = e.id; current = e;
+      await selectTruck(e.id);
+      $('packNote').textContent = 'Este arquivo é o pack do ' + e.truck.name + '; selecionei esse caminhão.';
+      return true;
+    }
+    if (matches.length > 1) {
+      $('packNote').textContent = 'Este pack corresponde a mais de um caminhão. Selecione manualmente o FH3 ou o FH4 antes de gerar.';
+      return false;
     }
     $('packNote').textContent = 'Este arquivo não é o pack do ' + current.truck.name + ' (não achei o interior esperado). Confira se escolheu o arquivo certo.';
     return false;
   } catch (err) { $('packNote').textContent = 'Erro ao ler o pack: ' + err.message; return false; }
 }
+async function checkBaseVehicle() {
+  if (current.truck.modelSource !== 'base_vehicle') return true;
+  const file = $('baseVehicle').files[0];
+  if (!file) {
+    $('baseVehicleNote').textContent = 'Selecione o base_vehicle.scs da instalação do ETS2.';
+    return false;
+  }
+  try {
+    if (await modelArchiveMatches(current, file)) {
+      $('baseVehicleNote').textContent = 'Arquivo do jogo reconhecido: ' + file.name + '.';
+      return true;
+    }
+    $('baseVehicleNote').textContent = 'Este arquivo não contém os modelos do ' + current.truck.name + '. Selecione o base_vehicle.scs da instalação do ETS2.';
+    return false;
+  } catch (err) { $('baseVehicleNote').textContent = 'Erro ao ler base_vehicle.scs: ' + err.message; return false; }
+}
 $('pack').addEventListener('change', () => { checkPack(); });
+$('baseVehicle').addEventListener('change', () => { checkBaseVehicle(); });
 $('truck').addEventListener('change', () => selectTruck($('truck').value).catch(err => setStatus('Erro: ' + err.message)));
 
 async function saveFixedScs(bytes, name) {
@@ -994,14 +1118,19 @@ $('gen').addEventListener('click', async () => {
     const packFile = $('pack').files[0];
     if (!packFile) { setStatus('Selecione o arquivo .scs do pack do caminhão primeiro.'); return; }
     if (!(await checkPack())) { setStatus('O arquivo selecionado não é o pack deste caminhão.'); return; }
+    if (current.truck.modelSource === 'base_vehicle' && !(await checkBaseVehicle())) {
+      setStatus('Selecione e confira o base_vehicle.scs do jogo antes de gerar.');
+      return;
+    }
     const entry = current, opts = posOpts();   // fixa o caminhão e as opções: trocar a seleção durante a geração não pode misturar dados
+    const modelFile = entry.truck.modelSource === 'base_vehicle' ? $('baseVehicle').files[0] : packFile;
     button.disabled = true;
-    setStatus('Lendo o interior do pack e montando o mod...');
+    setStatus('Lendo os interiores selecionados e montando o mod...');
     const rgba = ctx.getImageData(0, 0, W, H).data;
     const ic = document.createElement('canvas'); ic.width = 256; ic.height = 64;
     const ig = ic.getContext('2d'); ig.imageSmoothingQuality = 'high'; ig.drawImage(cv, 0, 0, 256, 64);
     const icon = { rgba: ig.getImageData(0, 0, 256, 64).data, w: 256, h: 64 };
-    const interiors = await readInteriors(entry, packFile);
+    const interiors = await readInteriors(entry, modelFile);
     const zip = makeZip(buildTruckModFiles(entry.truck, interiors, rgba, W, H, handle, icon, opts));
     const name = 'Insta_Sticker_Fixo_' + entry.id + '_' + handle + '.scs';
     setStatus(await saveFixedScs(zip, name));

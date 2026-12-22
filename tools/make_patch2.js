@@ -1,7 +1,7 @@
 // Mapa de projeção para o interior 24_gt: cada ponto (s,t) do plano diante do motorista é projetado na capa da coluna.
 // Uso: node make_patch2.js <interior.pmg> <interior.pmd> <saida.json> [config.json]
 // config.json (opcional; sem ele vale o FH5 24_gt): { eyeFromSteering:[x,y,z], atFromSteering:[x,y,z] (mundo, relativo ao steering_w),
-//   pieces:[índices das peças que recebem o raio], skipMaterials:[...], grid:{s0,ds,ns,t0,dt,nt} }
+//   patchLocator:"set_dashbrd" (locator usado para converter a malha; padrão), pieces:[...], skipMaterials:[...], grid:{...} }
 const fs = require('fs');
 const { loadModel } = require('./pmgread.js');
 const { readLocators } = require('./locators.js');
@@ -9,9 +9,10 @@ const [pmgPath, pmdPath, out, cfgPath] = process.argv.slice(2);
 const cfg = cfgPath ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
 const m = loadModel(pmgPath, pmdPath);
 const locators = readLocators(m.g);
-const loc = locators.find(l => l.name === 'set_dashbrd');
+const patchLocatorName = cfg.patchLocator || 'set_dashbrd';
+const loc = locators.find(l => l.name === patchLocatorName);
 const steering = locators.find(l => l.name === 'steering_w');
-if (!loc || !steering) throw new Error('Locators set_dashbrd and steering_w are required');
+if (!loc || !steering) throw new Error('Locators ' + patchLocatorName + ' and steering_w are required');
 
 const quatMat = ([w, x, y, z]) => [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
   [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]];
@@ -50,7 +51,7 @@ for (let j = 0; j < NT; j++) { const row = []; for (let i = 0; i < NS; i++) {
   const world = [0, 1, 2].map(k => EYE[k] + dir[k] * h.d);
   pos.push(mulT(wheelR, sub(world, steering.pos)).map(v => +v.toFixed(5))); row.push(h.pi); }
   pieceRows.push(row); }
-fs.writeFileSync(out, JSON.stringify({ note: 'pos[j*ns+i] is in the steering_w local frame; the accessory mesh is converted to the set_dashbrd frame',
+fs.writeFileSync(out, JSON.stringify({ note: 'pos[j*ns+i] is in the steering_w local frame; the accessory mesh is converted to the ' + patchLocatorName + ' frame',
   eye: EYE, at: AT, d: +D.toFixed(5), s0: S0, ds: DS, ns: NS, t0: T0, dt: DT, nt: NT, pos,
   locator: { pos: loc.pos.map(v => +v.toFixed(6)), quat: loc.quat.map(v => +v.toFixed(6)) },
   steering: { pos: steering.pos.map(v => +v.toFixed(6)), quat: steering.quat.map(v => +v.toFixed(6)) } }));

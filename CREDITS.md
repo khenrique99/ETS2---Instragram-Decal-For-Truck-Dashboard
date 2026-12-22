@@ -1,22 +1,20 @@
 # Créditos / Credits
 
-## Pack Acessórios dos Volvos FH5 (Tonho Nunes) — não incluído / not included
+## Packs de acessórios do Tonho Nunes — não incluídos / not included
 
-O adesivo é um acessório para o interior do Volvo FH5 deste mod de terceiro. O pack **não está neste repositório** e é necessário para usar o adesivo.
-Os direitos pertencem ao autor original (Tonho Nunes).
+Os packs do FH5, FH3/FH4 e Scania NTG **não estão neste repositório** e são necessários para gerar o mod correspondente. Os direitos pertencem ao autor original (Tonho Nunes).
 
-The decal is an accessory for the Volvo FH5 interior of this third-party mod. The pack is **not in this repository** and is required to use the decal.
-Rights belong to the original author (Tonho Nunes).
+Tonho Nunes' FH5, FH3/FH4 and Scania NTG packs are **not in this repository** and are required to generate the corresponding mod. Rights belong to the original author (Tonho Nunes).
 
 ### Dados derivados / Derived data
 
-`tools/patch2.json` e `trucks/<id>/truck.json` contêm **apenas medidas numéricas** (posições de pontos onde um raio do olho do motorista toca a capa/painel, e as posições/rotações dos locators `steering_w` e `set_dashbrd`), obtidas dos interiores dos packs acima (Volvo FH5 `24_gt`; Scania NTG `model` e `model_super`). Não contêm modelos, texturas nem outros arquivos dos packs.
+`trucks/<id>/truck.json` contém **apenas configuração e medidas numéricas** (pontos projetados na capa/painel e transforms de locators). As medidas de FH5/Scania vêm dos interiores dos packs do Tonho; as de FH3/FH4 vêm dos modelos originais em `base_vehicle.scs`, da SCS Software. Não há modelos, texturas nem outros arquivos desses packs ou do jogo no repositório.
 
-**O repositório é público e não contém arquivos dos packs.** O usuário informa o próprio `.scs`. Por cortesia e segurança, vale avisar o autor do pack sobre o uso das medidas.
+**O repositório é público e não contém arquivos dos packs nem do jogo.** O usuário fornece os arquivos originais localmente. Confirmar os direitos aplicáveis antes de publicar medidas derivadas.
 
-`tools/patch2.json` and `trucks/<id>/truck.json` contain **only numeric measurements** (positions of points where a ray from the driver's eye meets the cover/dashboard, and the positions/rotations of the `steering_w` and `set_dashbrd` locators) taken from the interiors of the packs above (Volvo FH5 `24_gt`; Scania NTG `model` and `model_super`). They contain no models, textures or other pack files.
+`trucks/<id>/truck.json` contains **only configuration and numeric measurements** (points projected onto the cover/dashboard and locator transforms). FH5/Scania measurements come from Tonho's packs; FH3/FH4 measurements come from the original models in SCS Software's `base_vehicle.scs`. The repository contains no models, textures or other files from those packs or the game.
 
-**The repository is public and contains no pack files.** Users supply their own `.scs`. As a courtesy and for safety, let the pack author know about the use of the measurements.
+**The repository is public and contains no pack or game files.** Users supply the original files locally. Confirm applicable rights before publishing derived measurements.
 
 ### Uso do mod gerado / Use of the generated mod
 
