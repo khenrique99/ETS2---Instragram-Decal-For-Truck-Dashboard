@@ -48,7 +48,7 @@ In `game.log.txt` also search for `24_gt_xl.pmg`, `24_slp.pmg`, `gt.pmg`, `gt_xl
 
 ## Volvo FH3/FH4 (test mods confirmed in-game)
 
-The user confirmed that the FH3 and FH4 test mods worked in ETS2 1.62.4.2. The specific variants tested were not recorded; use the table to track coverage by cab. To regenerate a mod, select `Pack Acessorios dos Volvos_FH3_FH4.scs` and the `base_vehicle.scs` from the same ETS2 installation. Give the generated mod higher priority than the accessory pack.
+The user confirmed that the FH3 and FH4 test mods worked in ETS2 1.62.4.2. The specific variants tested were not recorded; use the table to track coverage by cab. To regenerate a mod, start `node tools/serve.js`; the local server searches this computer's Steam libraries for `base_vehicle.scs` and reads the original interiors. No accessory pack or manual file selection is required. If it cannot find the installation, set `ETS2_GAME_DIR` before starting the server.
 
 | Truck | Interior | In-game cab | Expected result |
 |---|---|---|---|

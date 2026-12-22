@@ -18,7 +18,7 @@ pelas ferramentas, (3) segredos/dados pessoais no Git e (4) a futura versão par
 
 ## Controles em vigor (verificados no código)
 
-1. **Sem recursos externos e nada do usuário sai da página.** O `gerador.html` só faz `fetch` do mesmo servidor (`trucks/index.json` e `trucks/<id>/truck.json`); sem scripts, fontes ou imagens remotas. O pack e, em FH3/FH4, o `base_vehicle.scs` são lidos pela File API, processados localmente e **nunca enviados**.
+1. **Sem recursos externos e nada do usuário sai do computador.** O `gerador.html` só faz `fetch` do mesmo servidor (`trucks/index.json`, `trucks/<id>/truck.json` e intervalos de `base_vehicle.scs`); sem scripts, fontes ou imagens remotas. Os packs de FH5/Scania são processados no navegador. Em FH3/FH4, o servidor Node localiza o jogo nas bibliotecas Steam e envia ao navegador, pela conexão local, apenas os trechos necessários. Nenhum arquivo é enviado pela internet.
 2. **Zero dependências.** Não há `package.json` nem bibliotecas de terceiros em tempo de execução; a superfície de cadeia de suprimentos é nula hoje.
 3. **Entrada do `@usuario` sanitizada.** `cleanHandle` remove tudo fora de `[A-Za-z0-9._]` e limita a 30 caracteres. Isso impede aspas, quebras de linha e `@@` que alterariam o `.sii`, e caracteres HTML. A interface usa `textContent` (não `innerHTML`) para mostrar valores.
 4. **Nomes de arquivo no ZIP são fixos** (definidos pelo código, nunca vindos do usuário): sem *path traversal*.

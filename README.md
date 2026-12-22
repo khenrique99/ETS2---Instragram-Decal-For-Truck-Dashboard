@@ -1,18 +1,18 @@
 # ETS2 – Instagram Decal for Truck Dashboard
 
 Gerador de **adesivo do Instagram (`@usuario`) fixo no interior** no Euro Truck Simulator 2: na coluna do Volvo FH5/FH3/FH4 e no painel do dashboard da Scania NTG.
-Você informa o `.scs` do pack que já tem; para FH3/FH4, informa também o `base_vehicle.scs` do jogo. O gerador lê os arquivos localmente, sem enviá-los.
+No FH5/Scania, você informa o `.scs` do pack que já tem. No FH3/FH4, não precisa do pack do caminhão: o servidor localiza automaticamente o interior original nas bibliotecas Steam deste computador. Os arquivos são lidos localmente, sem envio para a internet.
 
 > **Status:** o FH5 `24_gt` foi confirmado no jogo; o usuário também confirmou em jogo os mods de teste da Scania NTG, FH3 e FH4. Os outros cinco interiores do FH5 ainda não foram confirmados.
 
 ## Como usar
 
 1. Rode `node tools/serve.js` e abra <http://localhost:8080/gerador.html> no Chrome ou Edge (o navegador não lê `trucks/` por `file://`).
-2. Escolha o caminhão e selecione o `.scs` do pack. Para FH3/FH4, selecione também o `base_vehicle.scs` da instalação do ETS2. Digite o usuário e ajuste o visual.
+2. Escolha o caminhão. Para FH5/Scania, selecione o `.scs` do pack. Para FH3/FH4, o servidor procura o ETS2 automaticamente nas bibliotecas Steam. Digite o usuário e ajuste o visual.
 3. Clique em **Gerar mod (.scs)**. Na janela de salvamento, escolha `Documentos\Euro Truck Simulator 2\mod`.
-4. No Gerenciador de Mods, ative o pack do caminhão e, depois, `Insta_Sticker_Fixo_<caminhao>_<usuario>.scs`. Desative versões antigas do adesivo.
+4. No Gerenciador de Mods, ative `Insta_Sticker_Fixo_<caminhao>_<usuario>.scs`. Para FH5/Scania, mantenha o pack original ativo antes dele. Desative versões antigas do adesivo.
 
-Os arquivos selecionados são lidos **só no seu navegador**: FH5/Scania usam os modelos do pack; FH3/FH4 usam os modelos originais do `base_vehicle.scs` e as definições do pack. Nada é enviado. O mod gerado fica só no seu computador, não é comprado na loja e não ocupa o encaixe das canecas.
+O pack de FH5/Scania é lido no navegador. Para FH3/FH4, o servidor local lê de `base_vehicle.scs` apenas os trechos necessários dos interiores originais e os disponibiliza ao navegador pela conexão local. Nada é enviado para a internet. Se a instalação não for localizada automaticamente, inicie o servidor com `ETS2_GAME_DIR` apontando para a pasta do jogo. O mod gerado fica só no seu computador, não é comprado na loja e não ocupa o encaixe das canecas.
 
 Se algo falhar, envie o `game.log.txt` (em `Documentos\Euro Truck Simulator 2`) — ele diz o motivo.
 
@@ -78,8 +78,8 @@ Histórico de mudanças em [`CHANGELOG.md`](https://github.com/khenrique99/ETS2-
 - O usuário confirmou o patch fixo no jogo; a saída direta do HTML ainda precisa ser confirmada no jogo.
 - Só o interior `24_gt` do FH5 (2026 Facelift, cabine média) está confirmado no jogo entre as seis cabines FH5; os outros cinco ainda precisam de teste. O usuário confirmou em jogo os mods de teste da Scania NTG, FH3 e FH4; as variantes específicas FH3/FH4 testadas não foram registradas.
 - FH5 com **volante à direita (UK)**: essas cabines usam modelos do jogo base (`vehicle/truck/volvo_fh_2021/interior/uk/gt|gt_xl|slp`), que **não estão no pack**; o adesivo não aparece nelas.
-- O mod fixo substitui o interior do caminhão: funciona só com o pack do caminhão correspondente ativo antes dele.
-- FH3/FH4: é necessário fornecer o pack de acessórios do Tonho **e** o `base_vehicle.scs` original do jogo; os modelos EU são lidos localmente no navegador. Os interiores UK não estão cobertos.
+- O mod fixo substitui o interior do caminhão. No FH5/Scania, mantenha o pack correspondente ativo antes do mod.
+- FH3/FH4 usam interiores originais do jogo: o servidor localiza `base_vehicle.scs` nas bibliotecas Steam deste computador e lê os modelos EU necessários. Se a instalação não for encontrada, configure `ETS2_GAME_DIR` antes de iniciar `tools/serve.js`. Os interiores UK não estão cobertos.
 - Suportados: Volvo FH5 (seis interiores), Volvo FH3 (cabines EU alta/baixa), Volvo FH4 (cabines EU alta/média/baixa) e Scania NTG (normal/super).
 - A posição do olho do motorista (câmera) foi estimada; se a real for diferente, o adesivo pode parecer esticado na rampa.
 - Um adesivo por vez: gerar outro substitui o anterior.
@@ -94,4 +94,4 @@ Histórico de mudanças em [`CHANGELOG.md`](https://github.com/khenrique99/ETS2-
 
 Veja [`CREDITS.md`](CREDITS.md). Este projeto **não inclui nem redistribui** arquivos dos packs nem do jogo; o logotipo do Instagram é desenhado por formas simples, sem usar arquivos da marca.
 
-**Os packs e os arquivos do jogo não são replicados nem disponibilizados.** Para gerar ou atualizar o mod, a pessoa precisa informar o pack original; no FH3/FH4, também o `base_vehicle.scs` instalado. O mod gerado contém cópias alteradas dos modelos usados **por quem o gerou**: é de **uso pessoal** e não deve ser compartilhado nem publicado.
+**Os packs e os arquivos do jogo não são replicados nem disponibilizados.** Para FH5/Scania, a pessoa informa o pack original; para FH3/FH4, o servidor local lê os modelos da instalação Steam encontrada neste computador. O mod gerado contém cópias alteradas dos modelos usados **por quem o gerou**: é de **uso pessoal** e não deve ser compartilhado nem publicado.

@@ -1,8 +1,8 @@
 # CLAUDE.md — ETS2 Instagram Decal for Truck Dashboard
 
 Gerador **offline, em HTML**, que monta um mod (`.scs`) para Euro Truck Simulator 2 com um **adesivo do Instagram (`@usuario`)
-fixo no interior** dos caminhões dos packs do Tonho Nunes: na capa da coluna do Volvo FH5 e no painel do dashboard da Scania NTG. Textura, modelo 3D (`.pmg/.pmd` escritos por código)
-integrado ao interior (mod fixo: não é item de loja nem ocupa encaixe). **O usuário informa o `.scs` do pack que já tem**; para FH3/FH4, também informa o `base_vehicle.scs` do jogo. O navegador lê apenas as definições/modelos necessários. Cada caminhão tem um `truck.json` em `trucks/<id>/`. Sem conta, sem rede externa; nada do usuário sai da página.
+fixo no interior**: na capa da coluna dos Volvo FH5/FH3/FH4 e no painel do dashboard da Scania NTG. Textura, modelo 3D (`.pmg/.pmd` escritos por código)
+integrado ao interior (mod fixo: não é item de loja nem ocupa encaixe). **FH5/Scania usam o `.scs` do pack do usuário**; FH3/FH4 usam os interiores originais de `base_vehicle.scs`, localizado automaticamente pelo servidor local nas bibliotecas Steam do computador. O servidor fornece ao navegador apenas as leituras parciais necessárias. Cada caminhão tem um `truck.json` em `trucks/<id>/`. Sem conta, sem rede externa; nenhum arquivo é enviado pela internet.
 
 Repositório: https://github.com/khenrique99/ETS2---Instragram-Decal-For-Truck-Dashboard
 
@@ -96,11 +96,11 @@ node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js tru
 ## 3. Estado e fatos técnicos verificados (não redescobrir)
 
 ### 3.1 Estado
-- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). FH5 cobre 6 interiores, Scania 2, FH3 2 e FH4 3. **Patch fixo `24_gt` confirmado pelo Kelvin no jogo** (posição na capa da coluna de direção); o usuário também confirmou em jogo a Scania NTG e os mods de teste FH3/FH4 (ETS2 1.62.4.2). As variantes específicas FH3/FH4 testadas não foram registradas. A saída direta do HTML (pack selecionado → `.scs`) foi validada
+- Gerador completo (texto/ícone/cores, tamanho/posição, preview da área, geração do `.scs`). FH5 cobre 6 interiores, Scania 2, FH3 2 e FH4 3. **Patch fixo `24_gt` confirmado pelo Kelvin no jogo** (posição na capa da coluna de direção); o usuário também confirmou em jogo a Scania NTG e os mods de teste FH3/FH4 (ETS2 1.62.4.2). As variantes específicas FH3/FH4 testadas não foram registradas. A saída direta do HTML (fonte de modelo escolhida → `.scs`) foi validada
   no navegador; confirmar no jogo ainda é pendência. Próximo passo planejado: versão para o **site** (Next.js/React, tudo no navegador do usuário).
 
 ### 3.2 Formatos e geometria
-- **Pacotes .scs**: mod gerado é ZIP **sem compressão**. Packs do Tonho são HashFS v1 (`SCS#`, CityHash64 v1.1; ramo curto = variante original 1.1, constantes k0..k3). `base_vehicle.scs` é HashFS v2: tabela e metadados zlib-comprimidos, entradas indexadas por hash; `core_pack.js` lê por `File.slice()` apenas o índice e os PMG/PMD solicitados, com limites.
+- **Pacotes .scs**: mod gerado é ZIP **sem compressão**. Packs do Tonho são HashFS v1 (`SCS#`, CityHash64 v1.1; ramo curto = variante original 1.1, constantes k0..k3). `base_vehicle.scs` é HashFS v2: tabela e metadados comprimidos, entradas indexadas por hash; `core_pack.js` lê apenas o índice e os PMG/PMD solicitados, usando `File.slice()` nos packs selecionados e `readSlice` via servidor local para o arquivo do jogo, com limites.
 - **PMG v0x15** (cabeçalho 112 B + 14 B + partes 24 B + peças 100 B + pool de strings + vértices + índices u16). Vértice de 36 B: pos(3f) normal(3f) cor(4×u8) uv(2f).
   Campos da peça: `+60 stride, +64 pos, +68 normal, +72 uv, +76 cor, +80/84/88/92 = -1, +96 índices`. O relatório do ConverterPIX tinha a ordem trocada; vale o que está em `tools/pmgread.js`.
 - **PMD v4**: cabeçalho 64 B; look `default`, variante `default`, atributo `visible`=1 por parte.
@@ -134,8 +134,8 @@ node tools/extract_truck.js <pack.scs> trucks/<id>; node tools/test_truck.js tru
 ## 4. Arquitetura
 
 ```
-pack .scs do usuário ──► gerador.html (lê os arquivos necessários, no navegador) ─► .scs
-base_vehicle.scs (FH3/FH4) ─┘
+pack .scs (FH5/Scania) ──► gerador.html (lê os arquivos necessários, no navegador) ─► .scs
+Steam/base_vehicle.scs (FH3/FH4) ─ servidor local ─┘
 trucks/<id>/truck.json ──► medidas e parte alvo (fetch, mesmo servidor; `node tools/serve.js`)
        núcleo: tools/core_base.js + core_pack.js + core_model.js ─► tools/build_gerador.js   (CLI de desenvolvimento: tools/make_fixed.js, com interiores locais)
 
