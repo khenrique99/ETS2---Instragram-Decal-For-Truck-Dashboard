@@ -135,7 +135,7 @@ function buildModFiles(rgba, w, h, handle, icon, opts = {}) {
   const storage = CRLF(['SiiNunit', '{', '@include "addon_hookups/' + HOOKUP_ID + '.sii"', '}']);
   const hookup = CRLF(['accessory_hookup_int_data : ' + HOOKUP_ID + '.addon_hookup', '{', '\tname: "Instagram @' + handle + ' (volante)"', '\ticon: "' + ICON_NAME + '"', '\tpart_type: aftermarket',
     '\tmodel: "/' + MOD_DIR + '/insta_tag.pmd"', '\tsuitable_for[]: "set_dashbrd"', '\tprice: 100', '\tunlock: 0', '}']);
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .' + MOD_ID + ' {', '\tpackage_version: "1.0"', '\tdisplay_name: "[BASE - NAO ATIVAR] Insta Sticker FH5 - @' + handle + '"',
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .' + MOD_ID + ' {', '\tpackage_version: "1.1"', '\tdisplay_name: "[BASE - NAO ATIVAR] Insta Sticker FH5 - @' + handle + '"',
     '\tauthor: "Insta Sticker Generator"', '\tdescription_file: "readme.txt"', '\tmp_mod_optional: true', '}', '}']);
   const readme = CRLF(['ARQUIVO-BASE: nao ative este SCS no jogo.',
     'Use tools\\build_fixed_interior.ps1 para integrar o adesivo ao interior 24_gt e criar o mod fixo.',
@@ -198,11 +198,17 @@ function findPmgLocator(pmg, name, optional = false) {
   for (let i = 0; i < count; i++) {
     const o = offset + 44 * i;
     if (decodeScsToken(readU64(pmg, o)) !== name) continue;
-    if (found) throw new Error('Locator duplicado no interior: ' + name);
-    found = {
+    const locator = {
       pos: [readF32(pmg, o + 8), readF32(pmg, o + 12), readF32(pmg, o + 16)],
       quat: [readF32(pmg, o + 24), readF32(pmg, o + 28), readF32(pmg, o + 32), readF32(pmg, o + 36)]
     };
+    if (found) {
+      const same = found.pos.every((value, index) => value === locator.pos[index]) &&
+        found.quat.every((value, index) => value === locator.quat[index]);
+      if (!same) throw new Error('Locator duplicado com transforms diferentes no interior: ' + name);
+      continue;
+    }
+    found = locator;
   }
   if (!found && !optional) throw new Error('Locator necessário não encontrado no interior: ' + name);
   return found;
@@ -216,8 +222,8 @@ function isPmdPartVisible(pmd, part) {
     const o = defOff + 16 * a;
     if (decodeScsToken(readU64(pmd, o)) !== 'visible') continue;
     const valueOffset = readI32(pmd, o + 12);
-    for (let v = 0; v < variants; v++) if (readI32(pmd, valOff + v * valSize + valueOffset) === 0) return false;
-    return true;
+    for (let v = 0; v < variants; v++) if (readI32(pmd, valOff + v * valSize + valueOffset) !== 0) return true;
+    return false;
   }
   return false;
 }
@@ -229,8 +235,9 @@ function mergeFixedPmg(basePmg, stickerPmg, basePmd, material, target = {}) {
   const partsOff = readI32(basePmg, 76), piecesOff = readI32(basePmg, 84), strOff = readI32(basePmg, 88);
   const strSize = readI32(basePmg, 92), vtxOff = readI32(basePmg, 96), vtxSize = readI32(basePmg, 100);
   const idxOff = readI32(basePmg, 104), idxSize = readI32(basePmg, 108);
-  if (readI32(basePmg, 8) !== readI32(basePmd, 20) || readI32(basePmd, 12) !== baseCount) throw new Error('Contagens PMG/PMD incompatíveis.');
-  if (!isPmdPartVisible(basePmd, partIndex)) throw new Error('A parte ' + partName + ' não está visível em todas as variantes.');
+  const pmdPieceCount = readI32(basePmd, 12);
+  if (readI32(basePmg, 8) !== readI32(basePmd, 20) || (pmdPieceCount !== 0 && pmdPieceCount !== baseCount)) throw new Error('Contagens PMG/PMD incompatíveis.');
+  if (!isPmdPartVisible(basePmd, partIndex)) throw new Error('A parte ' + partName + ' não está visível em nenhuma variante.');
   const partEntry = partsOff + 24 * partIndex, partCount = readI32(basePmg, partEntry + 8), totalParts = readI32(basePmg, 8);
   const at = readI32(basePmg, partEntry + 12) + partCount;   // a nova peça entra logo após a última peça da parte (as seguintes deslocam 1)
   if (at > baseCount) throw new Error('Intervalo de peças inválido na parte ' + partName + '.');
@@ -332,7 +339,7 @@ function mergeFixedPmd(basePmd, newMaterial) {
   }
   output.set(basePmd.subarray(data, data + block), newData);
   output.set(text, newData + block);
-  writeI32(output, 4, mats + 1); writeI32(output, 12, pieces + 1); writeI32(output, 32, newBlock); writeI32(output, 60, newData);
+  writeI32(output, 4, mats + 1); writeI32(output, 12, pieces === 0 ? 0 : pieces + 1); writeI32(output, 32, newBlock); writeI32(output, 60, newData);
   return output;
 }
 /* truck: { part, hookup, label, readme[], patch?, band? }; interiors: [{ pmgPath, pmdPath, pmg, pmd, part?, patch?, band? }].
@@ -353,7 +360,7 @@ function buildTruckModFiles(truck, interiors, rgba, w, h, handle, icon, opts = {
     if (!file) throw new Error('Arquivo gerado ausente: ' + path);
     return file.data;
   };
-  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "1.0"',
+  const manifest = CRLF(['SiiNunit', '{', 'mod_package : .instafixed {', '	package_version: "1.1"',
     '	display_name: "Insta Sticker ' + truck.label + ' (fixo) - @' + handle + '"', '	author: "Insta Sticker Generator"',
     '	description_file: "readme.txt"', '	mp_mod_optional: true', '}', '}']);
   const files = [

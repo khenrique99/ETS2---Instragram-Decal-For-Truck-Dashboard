@@ -88,7 +88,7 @@ Entradas de `buildTruckModFiles`:
 - `interiors`: `[{ pmgPath, pmdPath, pmg: Uint8Array, pmd: Uint8Array, patch, band }]` — `pmgPath/pmdPath/patch/band` vêm do `truck.json`; `pmg/pmd` vêm de `readHashFsEntry(file, pmgPath|pmdPath)`.
 - `rgba`: `Uint8ClampedArray` 1024×256 RGBA da textura (`ctx.getImageData`), `w=1024`, `h=256`.
 - `icon`: `{ rgba, w: 256, h: 64 }` — **não aparece no `.scs` final**, mas a assinatura ainda exige (dívida de limpeza). Pode ser a mesma imagem reduzida.
-- `opts`: `{ width, xoff, yfrac }` — largura em **metros** (0,08–0,18), deslocamento lateral em metros (−0,06…0,06), altura `0…1` (0 = embaixo, 1 = no topo).
+- `opts`: `{ width, xoff, yfrac }` — largura em **metros** (0,02–0,18), deslocamento lateral em metros (−0,06…0,06), altura `0…1` (0 = embaixo, 1 = no topo).
 
 Garantias já embutidas: recusa `@usuario` vazio; recusa se a parte alvo não estiver visível em todas as variantes; **recusa se o adesivo sair a mais de 0,3 m do volante** (medição trocada).
 

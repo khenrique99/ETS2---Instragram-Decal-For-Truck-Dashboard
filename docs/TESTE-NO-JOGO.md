@@ -30,9 +30,9 @@ Pack do caminhão: *Pack Acessórios dos Volvos FH5* (Tonho Nunes), com a cabine
 | 10 | Salvar, recarregar e dirigir | O adesivo permanece e não há queda perceptível de FPS | |
 | 11 | Gerar outro mod pelo HTML (outro usuário/tamanho) e substituir o patch fixo | O novo texto/tamanho aparece; ative só um patch fixo por vez | |
 
-## Outras cabines do FH5 e Scania (ainda sem teste no jogo)
+## Outras cabines do FH5 e teste adicional da Scania
 
-O mod gerado do FH5 traz seis interiores; só o `24_gt` foi confirmado. Repita os itens 3, 4, 6 e 9 em cada cabine abaixo e anote o resultado (a mesma checagem vale para as cabines do Scania NTG):
+O mod gerado do FH5 traz seis interiores; só o `24_gt` foi confirmado. Repita os itens 3, 4, 6 e 9 nas outras cabines e anote o resultado. O usuário confirmou o adesivo da Scania NTG no painel do dashboard, perto do velocímetro; registre abaixo os resultados de cada cabine, se ainda não foram testadas individualmente:
 
 | Interior | Cabine para escolher no jogo | Item 3 (fixo e alinhado) | Item 6 (sem flutuar/enterrar) |
 |---|---|---|---|
@@ -41,8 +41,24 @@ O mod gerado do FH5 traz seis interiores; só o `24_gt` foi confirmado. Repita o
 | `gt` | FH5 **2021**, média (h2) | | |
 | `gt_xl` | FH5 **2021**, alta (h3 ou 8x4) | | |
 | `slp` | FH5 **2021**, baixa (h1) | | |
+| `model` | Scania NTG, cabine normal | Painel do dashboard perto do velocímetro | |
+| `model_super` | Scania NTG, cabine Super | Painel do dashboard perto do velocímetro | |
 
 No `game.log.txt`, procure também por `24_gt_xl.pmg`, `24_slp.pmg`, `gt.pmg`, `gt_xl.pmg` e `slp.pmg`. Nos interiores de 2021 confira as variantes dyn, prog e fh16 (os de 2026 têm também rob).
+
+## Volvo FH3/FH4 (mods de teste confirmados no jogo)
+
+O usuário confirmou que os mods de teste do FH3 e FH4 funcionaram no ETS2 1.62.4.2. As variantes específicas testadas não foram registradas; use a tabela para anotar a cobertura por cabine. Para gerar novamente, selecione o pack `Pack Acessorios dos Volvos_FH3_FH4.scs` e o `base_vehicle.scs` da mesma instalação do ETS2. O mod final deve ficar com prioridade acima do pack.
+
+| Caminhão | Interior | Cabine no jogo | Resultado esperado |
+|---|---|---|---|
+| FH3 | `cab_ab` | EU, alta | Adesivo fixo na capa da coluna, sem ocupar slot |
+| FH3 | `cab_c` | EU, baixa | Adesivo fixo na capa da coluna, sem ocupar slot |
+| FH4 | `gt_xl` | EU, alta | Adesivo fixo na capa da coluna, sem ocupar slot |
+| FH4 | `gt` | EU, média | Adesivo fixo na capa da coluna, sem ocupar slot |
+| FH4 | `slp` | EU, baixa | Adesivo fixo na capa da coluna, sem ocupar slot |
+
+As variantes UK não estão cobertas. Confira posição, orientação do texto, folga contra a superfície e erros no `game.log.txt`; os testes locais não substituem a confirmação no jogo.
 
 ## Se algo falhar — o que enviar
 

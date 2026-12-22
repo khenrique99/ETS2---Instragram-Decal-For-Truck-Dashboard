@@ -10,7 +10,7 @@ pelas ferramentas, (3) segredos/dados pessoais no Git e (4) a futura versão par
 |---|---|---|---|
 | Campo `@usuario` | Qualquer pessoa (e, no site, qualquer visitante) | Injeção em arquivos `.sii`/`readme` do mod; XSS na página | Mitigado (abaixo) |
 | Cores, sliders, textos de tamanho | Usuário | Valores fora da faixa que quebrem a geometria | Mitigado (limites no núcleo) |
-| Pack `.scs` escolhido pelo usuário (lido no navegador) | Usuário | Arquivo malformado que cause leitura fora dos limites ou travamento | Cabeçalho (`SCS#`, CITY), índice e offsets validados; leitura parcial; descompressão limitada (64 MB para `.pmg`, 4 MB para o resto) |
+| `.scs` escolhido pelo usuário (lido no navegador) | Usuário | Arquivo malformado que cause leitura fora dos limites ou travamento | HashFS v1/v2; cabeçalho, índices, metadados e offsets validados; leitura parcial; saída descomprimida limitada (64 MB para `.pmg`, 4 MB para o resto; índice v2 limitado a 64 MB) |
 | `trucks/index.json` e `truck.json` servidos ao navegador | Mantenedor | Arquivo adulterado no servidor; id de caminhão forjado na URL | Ids validados (`/^[a-z0-9_-]+$/`); `serve.js` serve só uma lista permitida |
 | `.scs`/`.pmg` lidos pelas ferramentas CLI | Usuário/terceiros | Arquivo malformado que cause leitura fora dos limites ou travamento | Parcial — ver lacunas |
 | Repositório Git | Desenvolvedor | Vazamento de segredos, fotos, dados de terceiros | Mitigado por `.gitignore` e revisão |
@@ -18,7 +18,7 @@ pelas ferramentas, (3) segredos/dados pessoais no Git e (4) a futura versão par
 
 ## Controles em vigor (verificados no código)
 
-1. **Sem recursos externos e nada do usuário sai da página.** O `gerador.html` só faz `fetch` do mesmo servidor (`trucks/index.json` e `trucks/<id>/truck.json`); sem scripts, fontes ou imagens remotas. O pack escolhido é lido pela File API, processado localmente e **nunca enviado**.
+1. **Sem recursos externos e nada do usuário sai da página.** O `gerador.html` só faz `fetch` do mesmo servidor (`trucks/index.json` e `trucks/<id>/truck.json`); sem scripts, fontes ou imagens remotas. O pack e, em FH3/FH4, o `base_vehicle.scs` são lidos pela File API, processados localmente e **nunca enviados**.
 2. **Zero dependências.** Não há `package.json` nem bibliotecas de terceiros em tempo de execução; a superfície de cadeia de suprimentos é nula hoje.
 3. **Entrada do `@usuario` sanitizada.** `cleanHandle` remove tudo fora de `[A-Za-z0-9._]` e limita a 30 caracteres. Isso impede aspas, quebras de linha e `@@` que alterariam o `.sii`, e caracteres HTML. A interface usa `textContent` (não `innerHTML`) para mostrar valores.
 4. **Nomes de arquivo no ZIP são fixos** (definidos pelo código, nunca vindos do usuário): sem *path traversal*.
@@ -38,7 +38,7 @@ pelas ferramentas, (3) segredos/dados pessoais no Git e (4) a futura versão par
 
 ## Dados de terceiros e direitos
 
-- `tools/patch2.json` deriva de **medidas** do interior do *Pack Acessórios dos Volvos FH5* (Tonho Nunes). Confirmar com o autor antes de tornar o repositório público ou publicar no site.
+- Os mapas numéricos de `trucks/<id>/truck.json` derivam de medições dos interiores do pack do Tonho Nunes (FH5/Scania) e do `base_vehicle.scs` da SCS (FH3/FH4). Não há modelos ou texturas desses arquivos no repositório. Confirmar os direitos aplicáveis antes de publicar a mudança.
 - Nunca commitar packs `.scs`, interiores extraídos (`trucks/*/*.pmg|pmd`), arquivos do jogo (SCS Software) ou o logotipo do Instagram. **O repositório é público.** O ícone é desenhado por formas simples.
 - O projeto é de fãs e não tem vínculo com SCS Software nem com Meta.
 

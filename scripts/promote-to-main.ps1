@@ -77,6 +77,7 @@ if (-not $merging) {
         if (Test-Path $p) { Remove-Item -Recurse -Force $p }
     }
     $msg = if ($Version) { "chore(release): $tagName" } else { 'chore: merge dev into main' }
+    $msg += "`n`nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
     Invoke-Git commit -m $msg
     if ($Version) { Invoke-Git tag -a $tagName -m $tagName }
 }
