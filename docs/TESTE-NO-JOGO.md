@@ -48,7 +48,7 @@ No `game.log.txt`, procure também por `24_gt_xl.pmg`, `24_slp.pmg`, `gt.pmg`, `
 
 ## Volvo FH3/FH4 (mods de teste confirmados no jogo)
 
-O usuário confirmou que os mods de teste do FH3 e FH4 funcionaram no ETS2 1.62.4.2. As variantes específicas testadas não foram registradas; use a tabela para anotar a cobertura por cabine. Para gerar novamente, selecione o pack `Pack Acessorios dos Volvos_FH3_FH4.scs` e o `base_vehicle.scs` da mesma instalação do ETS2. O mod final deve ficar com prioridade acima do pack.
+O usuário confirmou que os mods de teste do FH3 e FH4 funcionaram no ETS2 1.62.4.2. As variantes específicas testadas não foram registradas; use a tabela para anotar a cobertura por cabine. Para gerar novamente, inicie `node tools/serve.js`; o servidor procura `base_vehicle.scs` nas bibliotecas Steam deste computador. Não é necessário pack de caminhão nem seleção manual de arquivos. Se não localizar o jogo, configure `ETS2_GAME_DIR` antes de iniciar o servidor.
 
 | Caminhão | Interior | Cabine no jogo | Resultado esperado |
 |---|---|---|---|

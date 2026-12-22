@@ -10,9 +10,16 @@ mudar sem aviso.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/). Versions before 1.0.0 may change without notice.
 
-Versão atual **1.1.0** (ETS2 1.62.x). O usuário confirmou em jogo a Scania NTG e os mods de teste FH3/FH4; as variantes específicas FH3/FH4 testadas não foram registradas. Dos seis interiores do FH5, só `24_gt` foi confirmado. / Current version **1.1.0** (ETS2 1.62.x). The user confirmed the Scania NTG and FH3/FH4 test mods in-game; the specific FH3/FH4 variants tested were not recorded. Of the six FH5 interiors, only `24_gt` has been confirmed.
+Versão atual **1.1.1** (ETS2 1.62.x). O usuário confirmou em jogo a geração com localização automática do interior; a Scania NTG e os mods de teste FH3/FH4 também foram confirmados. As variantes específicas FH3/FH4 testadas não foram registradas. Dos seis interiores do FH5, só `24_gt` foi confirmado. / Current version **1.1.1** (ETS2 1.62.x). The user confirmed in-game generation with automatic interior discovery; the Scania NTG and FH3/FH4 test mods were also confirmed. The specific FH3/FH4 variants tested were not recorded. Of the six FH5 interiors, only `24_gt` has been confirmed.
 
 ## [Unreleased]
+
+## [1.1.1] - 2026-12-22 (ETS2 1.62.x)
+
+### Alterado / Changed
+
+- FH3/FH4: o servidor localiza automaticamente `base_vehicle.scs` nas bibliotecas Steam e lê os trechos dos interiores originais, sem exigir pack nem seleção manual de arquivos.
+  / FH3/FH4: the local server automatically locates `base_vehicle.scs` in Steam libraries and reads only the original interior slices, with no accessory pack or manual file selection.
 
 ## [1.1.0] - 2026-12-21 (ETS2 1.62.x)
 

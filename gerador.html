@@ -46,18 +46,19 @@
 <body>
 <main>
   <h1>Gerador de Adesivo Instagram</h1>
-  <p class="sub">Escolha o caminhão, informe o arquivo .scs do pack dele, ajuste o adesivo e gere o mod.</p>
+  <p class="sub">Escolha o caminhão, informe o pack quando necessário, ajuste o adesivo e gere o mod.</p>
 
   <section class="card">
     <label for="truck">Caminhão</label>
     <select id="truck" disabled><option>Carregando...</option></select>
-    <label for="pack" style="margin-top:14px">Pack do caminhão (.scs)</label>
-    <input id="pack" type="file" accept=".scs,application/octet-stream" disabled>
-    <p class="note" id="packNote" style="margin-top:8px">Selecione o arquivo do pack que você já tem. Ele é lido só no seu navegador (apenas os arquivos do interior) e nada é enviado.</p>
+    <div id="packWrap">
+      <label for="pack" style="margin-top:14px">Pack do caminhão (.scs)</label>
+      <input id="pack" type="file" accept=".scs,application/octet-stream" disabled>
+      <p class="note" id="packNote" style="margin-top:8px">Selecione o arquivo do pack que você já tem. Ele é lido só no seu navegador (apenas os arquivos do interior) e nada é enviado.</p>
+    </div>
     <div id="baseVehicleWrap" hidden>
-      <label for="baseVehicle" style="margin-top:14px">Arquivo do jogo base (base_vehicle.scs)</label>
-      <input id="baseVehicle" type="file" accept=".scs,application/octet-stream" disabled>
-      <p class="note" id="baseVehicleNote" style="margin-top:8px">Para FH3/FH4, selecione também o base_vehicle.scs da instalação do ETS2. O gerador lê só o índice e os modelos necessários, sem enviar o arquivo.</p>
+      <label style="margin-top:14px">Interior original do ETS2 (FH3/FH4)</label>
+      <p class="note" id="baseVehicleNote" style="margin-top:8px">O servidor local procura o interior nas bibliotecas Steam deste computador; nenhum pack do caminhão é necessário.</p>
     </div>
   </section>
 
@@ -138,8 +139,8 @@
   <section class="card">
     <p class="note"><b>Como usar:</b> escolha o caminhão e o arquivo do pack, clique em <b>Gerar mod</b> e salve o arquivo na pasta <code>Documentos\Euro Truck Simulator 2\mod</code>. Se o seletor de salvamento não abrir, copie o arquivo baixado para essa pasta.</p>
     <p class="note" style="margin-top:8px"><b>No jogo:</b> ative o pack do caminhão e, <b>depois dele</b>, este mod. Não é item de loja. Desative versões antigas do adesivo.</p>
-    <p class="note" style="margin-top:8px"><b>Atenção:</b> o gerador usa o interior do pack que você informou (o mod gerado fica só no seu computador). A posição foi medida no pack do caminhão e ainda pode precisar de confirmação dentro do jogo. Se algo falhar, envie o <code>game.log.txt</code> (em <code>Documentos\Euro Truck Simulator 2</code>).</p>
-    <p class="note" style="margin-top:8px"><b>Uso pessoal:</b> este projeto <b>não replica nem distribui</b> os packs. Sem o pack original, com o arquivo que você informa, não há como gerar o mod. O mod gerado contém uma cópia alterada do interior do <b>seu</b> pack: use-o só no seu jogo e <b>não o compartilhe nem o publique</b>. Para atualizar o adesivo, informe o pack de novo e gere outra vez.</p>  </section>
+    <p class="note" style="margin-top:8px"><b>Atenção:</b> o gerador usa o interior correspondente ao caminhão: o do pack ou, no FH3/FH4, o modelo original da instalação do jogo. O mod gerado fica só no seu computador. A posição foi medida para cada interior e ainda pode precisar de confirmação dentro do jogo. Se algo falhar, envie o <code>game.log.txt</code> (em <code>Documentos\Euro Truck Simulator 2</code>).</p>
+    <p class="note" style="margin-top:8px"><b>Uso pessoal:</b> este projeto <b>não replica nem distribui</b> os packs ou arquivos do jogo. FH5/Scania precisam do pack original; FH3/FH4 usam o interior original da instalação local do ETS2. O mod gerado contém uma cópia alterada do interior usado na geração: use-o só no seu jogo e <b>não o compartilhe nem o publique</b>. Para atualizar o adesivo, gere o mod novamente com a fonte correspondente ao caminhão.</p>  </section>
 </main>
 
 <script id="core">
@@ -357,6 +358,15 @@ const HASHFS_MAX_INDEX_COMPRESSED_BYTES = HASHFS_MAX_META_BYTES + 1024 * 1024;
 const HASHFS_MAX_PMG = 64 * 1024 * 1024, HASHFS_MAX_OTHER = 4 * 1024 * 1024;
 const hashFsIndexCache = new WeakMap();   // pack (File/Blob) -> índice já lido
 
+async function readPackSlice(packFile, start, end) {
+  const data = typeof packFile.readSlice === 'function'
+    ? await packFile.readSlice(start, end)
+    : await packFile.slice(start, end).arrayBuffer();
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+  if (bytes.length !== end - start) throw new Error('Leitura incompleta do arquivo .scs.');
+  return bytes;
+}
+
 async function decompressHashFs(bytes, format, maxOutput, path, expectedLength) {
   if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não oferece descompressão; use o Chrome ou Edge atualizado.');
   const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format)).getReader();
@@ -388,7 +398,7 @@ async function decompressHashFs(bytes, format, maxOutput, path, expectedLength) 
 /* Lê e valida os índices HashFS v1 (entradas de 32 B) ou v2 (tabelas comprimidas). */
 async function readHashFsIndex(packFile) {
   if (hashFsIndexCache.has(packFile)) return hashFsIndexCache.get(packFile);
-  const header = new Uint8Array(await packFile.slice(0, 20).arrayBuffer());
+  const header = await readPackSlice(packFile, 0, 20);
   const isScs = header.length === 20 && header[0] === 0x53 && header[1] === 0x43 && header[2] === 0x53 && header[3] === 0x23;
   const isCity = isScs && header[8] === 0x43 && header[9] === 0x49 && header[10] === 0x54 && header[11] === 0x59;
   if (!isScs) throw new Error('Este arquivo não é um pack .scs do jogo.');
@@ -397,13 +407,13 @@ async function readHashFsIndex(packFile) {
   if (version === 1) {
     const count = headerView.getUint32(12, true), tableOffset = headerView.getUint32(16, true), tableLength = count * 32;
     if (!count || count > HASHFS_MAX_ENTRIES || tableOffset + tableLength > packFile.size) throw new Error('Índice do pack inválido.');
-    const table = new Uint8Array(await packFile.slice(tableOffset, tableOffset + tableLength).arrayBuffer());
+    const table = await readPackSlice(packFile, tableOffset, tableOffset + tableLength);
     const index = { version, count, dv: new DataView(table.buffer, table.byteOffset, table.byteLength) };
     hashFsIndexCache.set(packFile, index);
     return index;
   }
   if (version !== 2) throw new Error('Formato de pack .scs não suportado (HashFS v' + version + ').');
-  const fullHeader = new Uint8Array(await packFile.slice(0, 44).arrayBuffer());
+  const fullHeader = await readPackSlice(packFile, 0, 44);
   if (fullHeader.length !== 44) throw new Error('Cabeçalho HashFS v2 truncado.');
   const dv = new DataView(fullHeader.buffer, fullHeader.byteOffset, fullHeader.byteLength);
   const count = dv.getUint32(12, true), tableSize = dv.getUint32(16, true), metaWords = dv.getUint32(20, true), metaSize = dv.getUint32(24, true);
@@ -416,8 +426,8 @@ async function readHashFsIndex(packFile) {
       tableOffset + tableSize > packFile.size || metaOffset + metaSize > packFile.size ||
       (tableOffset < metaOffset + metaSize && metaOffset < tableOffset + tableSize)) throw new Error('Offsets do índice HashFS v2 inválidos.');
   const [tableCompressed, metaCompressed] = await Promise.all([
-    packFile.slice(tableOffset, tableOffset + tableSize).arrayBuffer(),
-    packFile.slice(metaOffset, metaOffset + metaSize).arrayBuffer()
+    readPackSlice(packFile, tableOffset, tableOffset + tableSize),
+    readPackSlice(packFile, metaOffset, metaOffset + metaSize)
   ]);
   const [table, metadata] = await Promise.all([
     decompressHashFs(tableCompressed, 'deflate', tableLength, 'tabela HashFS v2', tableLength),
@@ -472,7 +482,7 @@ async function readHashFsEntry(packFile, path) {
   if (entry.version === 2) {
     if (entry.type !== 128) throw new Error('A entrada HashFS v2 não é um arquivo de modelo: ' + path);
     if (entry.size > maxOutput || entry.compressedSize > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
-    const packed = new Uint8Array(await packFile.slice(entry.offset, entry.offset + entry.compressedSize).arrayBuffer());
+    const packed = await readPackSlice(packFile, entry.offset, entry.offset + entry.compressedSize);
     if (entry.compression === 0) {
       if (packed.length < entry.size) throw new Error('Entrada HashFS v2 truncada: ' + path);
       return packed.subarray(0, entry.size);
@@ -481,7 +491,7 @@ async function readHashFsEntry(packFile, path) {
     return decompressHashFs(packed, 'deflate', maxOutput, path, entry.size);
   }
   if (entry.size > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
-  const bytes = new Uint8Array(await packFile.slice(entry.offset, entry.offset + entry.size).arrayBuffer());
+  const bytes = await readPackSlice(packFile, entry.offset, entry.offset + entry.size);
   if ((entry.flags & 2) === 0) {
     if (bytes.length > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
     return bytes;
@@ -981,6 +991,7 @@ for (const id of ['icc', 'tcc']) $(id).addEventListener('input', () => { draw();
 
 /* ---- caminhões: dados em trucks/ (mesmo servidor); nada é enviado, só lido ---- */
 const SAFE_ID = /^[a-z0-9_-]+$/;
+let baseVehicleArchive = null, baseVehicleArchivePromise = null;
 async function fetchOk(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error('Não consegui carregar ' + url + ' (' + r.status + ').');
@@ -1011,21 +1022,54 @@ async function modelArchiveMatches(entry, modelFile) {
   for (const it of entry.truck.interiors) if (!(await hasHashFsEntry(modelFile, it.pmg)) || !(await hasHashFsEntry(modelFile, it.pmd))) return false;
   return true;
 }
+async function loadBaseVehicleArchive() {
+  if (baseVehicleArchive) return baseVehicleArchive;
+  if (!baseVehicleArchivePromise) {
+    baseVehicleArchivePromise = (async () => {
+      const infoResponse = await fetch('/api/base_vehicle/info');
+      const info = await infoResponse.json();
+      if (!infoResponse.ok) throw new Error(info.error || 'Servidor local não encontrou o interior original do ETS2.');
+      if (!Number.isSafeInteger(info.size) || info.size <= 0) throw new Error('Tamanho inválido para base_vehicle.scs.');
+      return {
+        name: info.name,
+        size: info.size,
+        readSlice: async (start, end) => {
+          const response = await fetch('/api/base_vehicle/slice?start=' + start + '&end=' + end);
+          if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Não foi possível ler um trecho de base_vehicle.scs.');
+          }
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          if (bytes.length !== end - start) throw new Error('Leitura incompleta de base_vehicle.scs.');
+          return bytes;
+        }
+      };
+    })();
+  }
+  try {
+    baseVehicleArchive = await baseVehicleArchivePromise;
+    return baseVehicleArchive;
+  } catch (err) {
+    baseVehicleArchivePromise = null;
+    throw err;
+  }
+}
 async function selectTruck(id) {
   const entry = await loadTruck(id);
   current = entry;
   const usesBaseVehicle = entry.truck.modelSource === 'base_vehicle';
+  $('packWrap').hidden = usesBaseVehicle;
   $('baseVehicleWrap').hidden = !usesBaseVehicle;
   const band = entry.truck.band, max = Math.min(180, Math.floor(band.sMax * 2000 / 5) * 5);   // a largura cabe na faixa medida
   $('pw').max = max; if (+$('pw').value > max) $('pw').value = max;
   $('areaNote').textContent = 'Prévia da posição no ' + entry.truck.name + ', na área medida para este interior.';
-  $('packNote').textContent = usesBaseVehicle
-    ? 'Selecione o pack de acessórios: ' + entry.truck.packName + '. Ele confirma as definições do caminhão e é lido só no navegador.'
-    : 'Selecione o arquivo do pack: ' + (entry.truck.packName || 'pack do caminhão') + '. Ele é lido só no seu navegador (apenas os arquivos do interior) e nada é enviado.';
-  if (usesBaseVehicle) $('baseVehicleNote').textContent = 'Selecione o base_vehicle.scs da instalação do ETS2. Só o índice e os modelos deste interior serão lidos no navegador; nada é enviado.';
+  if (!usesBaseVehicle) $('packNote').textContent = 'Selecione o arquivo do pack: ' + (entry.truck.packName || 'pack do caminhão') + '. Ele é lido só no seu navegador (apenas os arquivos do interior) e nada é enviado.';
+  if (usesBaseVehicle) {
+    $('baseVehicleNote').textContent = 'Procurando automaticamente os interiores originais nas bibliotecas Steam...';
+    await checkBaseVehicle(entry);
+  }
   drawArea();
-  if ($('pack').files[0]) await checkPack();
-  if (usesBaseVehicle && $('baseVehicle').files[0]) await checkBaseVehicle();
+  if (!usesBaseVehicle && $('pack').files[0]) await checkPack();
 }
 async function initTrucks() {
   const sel = $('truck');
@@ -1039,12 +1083,13 @@ async function initTrucks() {
     const entries = await Promise.all(ids.filter(id => SAFE_ID.test(id)).map(loadTruck));
     sel.innerHTML = '';
     for (const e of entries) { const o = document.createElement('option'); o.value = e.id; o.textContent = e.truck.name; sel.appendChild(o); }
-    sel.disabled = false; $('pack').disabled = false; $('baseVehicle').disabled = false; $('gen').disabled = false;
+    sel.disabled = false; $('pack').disabled = false; $('gen').disabled = false;
     await selectTruck(sel.value);
   } catch (err) { sel.innerHTML = '<option>Indisponível</option>'; setStatus('Erro ao carregar os caminhões: ' + err.message); }
 }
 /* Confere o pack do caminhão; se ele identificar um único outro caminhão, troca a seleção. */
 async function checkPack() {
+  if (current.truck.modelSource === 'base_vehicle') return true;
   const file = $('pack').files[0];
   if (!file) return true;
   try {
@@ -1064,28 +1109,28 @@ async function checkPack() {
       $('packNote').textContent = 'Este pack corresponde a mais de um caminhão. Selecione manualmente o FH3 ou o FH4 antes de gerar.';
       return false;
     }
-    $('packNote').textContent = 'Este arquivo não é o pack do ' + current.truck.name + ' (não achei o interior esperado). Confira se escolheu o arquivo certo.';
+    $('packNote').textContent = current.truck.modelSource === 'base_vehicle'
+      ? 'Este não é o pack de acessórios do ' + current.truck.name + '. Selecione ' + current.truck.packName + '; o base_vehicle.scs é escolhido abaixo.'
+      : 'Este arquivo não é o pack do ' + current.truck.name + ' (não achei o interior esperado). Confira se escolheu o arquivo certo.';
     return false;
   } catch (err) { $('packNote').textContent = 'Erro ao ler o pack: ' + err.message; return false; }
 }
-async function checkBaseVehicle() {
-  if (current.truck.modelSource !== 'base_vehicle') return true;
-  const file = $('baseVehicle').files[0];
-  if (!file) {
-    $('baseVehicleNote').textContent = 'Selecione o base_vehicle.scs da instalação do ETS2.';
-    return false;
-  }
+async function checkBaseVehicle(entry = current) {
+  if (entry.truck.modelSource !== 'base_vehicle') return true;
   try {
-    if (await modelArchiveMatches(current, file)) {
-      $('baseVehicleNote').textContent = 'Arquivo do jogo reconhecido: ' + file.name + '.';
+    const archive = await loadBaseVehicleArchive();
+    if (await modelArchiveMatches(entry, archive)) {
+      if (current === entry) $('baseVehicleNote').textContent = 'Interior original do ' + entry.truck.name + ' localizado na instalação Steam.';
       return true;
     }
-    $('baseVehicleNote').textContent = 'Este arquivo não contém os modelos do ' + current.truck.name + '. Selecione o base_vehicle.scs da instalação do ETS2.';
+    if (current === entry) $('baseVehicleNote').textContent = 'A instalação Steam foi encontrada, mas não contém os interiores originais do ' + entry.truck.name + '.';
     return false;
-  } catch (err) { $('baseVehicleNote').textContent = 'Erro ao ler base_vehicle.scs: ' + err.message; return false; }
+  } catch (err) {
+    if (current === entry) $('baseVehicleNote').textContent = 'Erro ao localizar/ler o interior original do ETS2: ' + err.message;
+    return false;
+  }
 }
 $('pack').addEventListener('change', () => { checkPack(); });
-$('baseVehicle').addEventListener('change', () => { checkBaseVehicle(); });
 $('truck').addEventListener('change', () => selectTruck($('truck').value).catch(err => setStatus('Erro: ' + err.message)));
 
 async function saveFixedScs(bytes, name) {
@@ -1115,15 +1160,16 @@ $('gen').addEventListener('click', async () => {
     const handle = cleanHandle($('handle').value);
     if (!handle) { setStatus('Digite um usuário primeiro.'); return; }
     if (!current) { setStatus('Escolha o caminhão primeiro.'); return; }
+    const entry = current, usesBaseVehicle = entry.truck.modelSource === 'base_vehicle';
     const packFile = $('pack').files[0];
-    if (!packFile) { setStatus('Selecione o arquivo .scs do pack do caminhão primeiro.'); return; }
-    if (!(await checkPack())) { setStatus('O arquivo selecionado não é o pack deste caminhão.'); return; }
-    if (current.truck.modelSource === 'base_vehicle' && !(await checkBaseVehicle())) {
-      setStatus('Selecione e confira o base_vehicle.scs do jogo antes de gerar.');
+    if (!usesBaseVehicle && !packFile) { setStatus('Selecione o arquivo .scs do pack do caminhão primeiro.'); return; }
+    if (!usesBaseVehicle && !(await checkPack())) { setStatus('O arquivo selecionado não é o pack deste caminhão.'); return; }
+    if (usesBaseVehicle && !(await checkBaseVehicle(entry))) {
+      setStatus('Não consegui localizar os interiores originais do ETS2.');
       return;
     }
-    const entry = current, opts = posOpts();   // fixa o caminhão e as opções: trocar a seleção durante a geração não pode misturar dados
-    const modelFile = entry.truck.modelSource === 'base_vehicle' ? $('baseVehicle').files[0] : packFile;
+    const opts = posOpts();   // fixa o caminhão e as opções: trocar a seleção durante a geração não pode misturar dados
+    const modelFile = usesBaseVehicle ? baseVehicleArchive : packFile;
     button.disabled = true;
     setStatus('Lendo os interiores selecionados e montando o mod...');
     const rgba = ctx.getImageData(0, 0, W, H).data;

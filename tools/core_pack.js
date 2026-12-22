@@ -63,6 +63,15 @@ const HASHFS_MAX_INDEX_COMPRESSED_BYTES = HASHFS_MAX_META_BYTES + 1024 * 1024;
 const HASHFS_MAX_PMG = 64 * 1024 * 1024, HASHFS_MAX_OTHER = 4 * 1024 * 1024;
 const hashFsIndexCache = new WeakMap();   // pack (File/Blob) -> índice já lido
 
+async function readPackSlice(packFile, start, end) {
+  const data = typeof packFile.readSlice === 'function'
+    ? await packFile.readSlice(start, end)
+    : await packFile.slice(start, end).arrayBuffer();
+  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+  if (bytes.length !== end - start) throw new Error('Leitura incompleta do arquivo .scs.');
+  return bytes;
+}
+
 async function decompressHashFs(bytes, format, maxOutput, path, expectedLength) {
   if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não oferece descompressão; use o Chrome ou Edge atualizado.');
   const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format)).getReader();
@@ -94,7 +103,7 @@ async function decompressHashFs(bytes, format, maxOutput, path, expectedLength) 
 /* Lê e valida os índices HashFS v1 (entradas de 32 B) ou v2 (tabelas comprimidas). */
 async function readHashFsIndex(packFile) {
   if (hashFsIndexCache.has(packFile)) return hashFsIndexCache.get(packFile);
-  const header = new Uint8Array(await packFile.slice(0, 20).arrayBuffer());
+  const header = await readPackSlice(packFile, 0, 20);
   const isScs = header.length === 20 && header[0] === 0x53 && header[1] === 0x43 && header[2] === 0x53 && header[3] === 0x23;
   const isCity = isScs && header[8] === 0x43 && header[9] === 0x49 && header[10] === 0x54 && header[11] === 0x59;
   if (!isScs) throw new Error('Este arquivo não é um pack .scs do jogo.');
@@ -103,13 +112,13 @@ async function readHashFsIndex(packFile) {
   if (version === 1) {
     const count = headerView.getUint32(12, true), tableOffset = headerView.getUint32(16, true), tableLength = count * 32;
     if (!count || count > HASHFS_MAX_ENTRIES || tableOffset + tableLength > packFile.size) throw new Error('Índice do pack inválido.');
-    const table = new Uint8Array(await packFile.slice(tableOffset, tableOffset + tableLength).arrayBuffer());
+    const table = await readPackSlice(packFile, tableOffset, tableOffset + tableLength);
     const index = { version, count, dv: new DataView(table.buffer, table.byteOffset, table.byteLength) };
     hashFsIndexCache.set(packFile, index);
     return index;
   }
   if (version !== 2) throw new Error('Formato de pack .scs não suportado (HashFS v' + version + ').');
-  const fullHeader = new Uint8Array(await packFile.slice(0, 44).arrayBuffer());
+  const fullHeader = await readPackSlice(packFile, 0, 44);
   if (fullHeader.length !== 44) throw new Error('Cabeçalho HashFS v2 truncado.');
   const dv = new DataView(fullHeader.buffer, fullHeader.byteOffset, fullHeader.byteLength);
   const count = dv.getUint32(12, true), tableSize = dv.getUint32(16, true), metaWords = dv.getUint32(20, true), metaSize = dv.getUint32(24, true);
@@ -122,8 +131,8 @@ async function readHashFsIndex(packFile) {
       tableOffset + tableSize > packFile.size || metaOffset + metaSize > packFile.size ||
       (tableOffset < metaOffset + metaSize && metaOffset < tableOffset + tableSize)) throw new Error('Offsets do índice HashFS v2 inválidos.');
   const [tableCompressed, metaCompressed] = await Promise.all([
-    packFile.slice(tableOffset, tableOffset + tableSize).arrayBuffer(),
-    packFile.slice(metaOffset, metaOffset + metaSize).arrayBuffer()
+    readPackSlice(packFile, tableOffset, tableOffset + tableSize),
+    readPackSlice(packFile, metaOffset, metaOffset + metaSize)
   ]);
   const [table, metadata] = await Promise.all([
     decompressHashFs(tableCompressed, 'deflate', tableLength, 'tabela HashFS v2', tableLength),
@@ -178,7 +187,7 @@ async function readHashFsEntry(packFile, path) {
   if (entry.version === 2) {
     if (entry.type !== 128) throw new Error('A entrada HashFS v2 não é um arquivo de modelo: ' + path);
     if (entry.size > maxOutput || entry.compressedSize > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
-    const packed = new Uint8Array(await packFile.slice(entry.offset, entry.offset + entry.compressedSize).arrayBuffer());
+    const packed = await readPackSlice(packFile, entry.offset, entry.offset + entry.compressedSize);
     if (entry.compression === 0) {
       if (packed.length < entry.size) throw new Error('Entrada HashFS v2 truncada: ' + path);
       return packed.subarray(0, entry.size);
@@ -187,7 +196,7 @@ async function readHashFsEntry(packFile, path) {
     return decompressHashFs(packed, 'deflate', maxOutput, path, entry.size);
   }
   if (entry.size > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
-  const bytes = new Uint8Array(await packFile.slice(entry.offset, entry.offset + entry.size).arrayBuffer());
+  const bytes = await readPackSlice(packFile, entry.offset, entry.offset + entry.size);
   if ((entry.flags & 2) === 0) {
     if (bytes.length > maxOutput) throw new Error('Arquivo do interior excede o limite esperado: ' + path);
     return bytes;
