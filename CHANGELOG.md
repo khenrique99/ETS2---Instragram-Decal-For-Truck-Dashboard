@@ -10,9 +10,20 @@ mudar sem aviso.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses
 [Semantic Versioning](https://semver.org/). Versions before 1.0.0 may change without notice.
 
-Versão atual **1.0.0** (ETS2 1.62). No jogo, só o interior `24_gt` do FH5 foi confirmado; os demais interiores do FH5 e o Scania NTG passam nos testes automáticos, mas **ainda não foram testados no jogo**. / Current version **1.0.0** (ETS2 1.62). In-game, only the FH5 `24_gt` interior was confirmed; the other FH5 interiors and the Scania NTG pass the automated tests but have **not been tested in-game** yet.
+Versão atual **1.1.0** (ETS2 1.62.x). O usuário confirmou em jogo a Scania NTG e os mods de teste FH3/FH4; as variantes específicas FH3/FH4 testadas não foram registradas. Dos seis interiores do FH5, só `24_gt` foi confirmado. / Current version **1.1.0** (ETS2 1.62.x). The user confirmed the Scania NTG and FH3/FH4 test mods in-game; the specific FH3/FH4 variants tested were not recorded. Of the six FH5 interiors, only `24_gt` has been confirmed.
 
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-21 (ETS2 1.62.x)
+
+### Adicionado / Added
+
+- Volvo FH3/FH4 no gerador offline: duas cabines EU no FH3 e três no FH4. O usuário seleciona o pack de acessórios do Tonho e, adicionalmente, o `base_vehicle.scs`; o navegador lê somente os modelos necessários via HashFS v2. **O usuário confirmou os mods de teste no jogo.**
+  / Volvo FH3/FH4 added to the offline generator: two EU interiors for FH3 and three for FH4. The user selects Tonho's accessory pack plus `base_vehicle.scs`; the browser reads only the required models through HashFS v2. **The user confirmed the test mods in-game.**
+
+### Alterado / Changed
+
+- Scania NTG: reposicionado o adesivo da coluna para o painel do dashboard, perto do velocímetro, nos interiores normal e Super; o tamanho mínimo configurável passou a 2 cm. **Confirmado pelo usuário no jogo.** / Scania NTG: moved the decal from the steering column to the dashboard panel near the speedometer in both normal and Super interiors; the configurable minimum size is now 2 cm. **Confirmed by the user in-game.**
 
 ## [1.0.0] - 2026-12-03 (ETS2 1.62.x)
 
